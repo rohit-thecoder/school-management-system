@@ -1,12 +1,25 @@
-# Handoff
-Starter available. Expo Router, strict TypeScript, sample section filter, fee summary and roster. No live app integration yet. Supabase foundation provisioned below.
-Verified on Node 24 with npm install, npm test (2 passed), npm run typecheck and Expo export for web, Android and iOS. No device testing or signed builds.
-Next follow CODEX_MASTER_PROMPT.md from step 1. Build the schema, access policies and sign-in first. All live ERP modules remain pending.
+# School Office handoff
 
-## Supabase development target
-Infinetic Studios / school-management-system-dev / ap-south-1. Project ref rwrcucfisfvdmiyssghu. Do not create a duplicate project. Verify the ref before writing. Migration 20261225112927 is already applied remotely. Inspect schema and migration history before extending it. No remote resets.
-Use the connected Supabase integration to fetch the publishable key for this exact project and set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in ignored .env.local alongside EXPO_PUBLIC_SUPABASE_URL=https://rwrcucfisfvdmiyssghu.supabase.co. Never commit keys. If the integration is absent, use local development and explain how to connect it.
-Existing schools and staff_memberships tables have read-only policies for active members. No client writes. Private buckets student-documents and finance-invoices need scoped policies before use. No Principal account has been provisioned. Bootstrap securely with verified owner identity, never auto-promote the first signup.
+## Current state
+
+The Expo starter has been replaced with a connected staff application. Four migrations are recorded in school-management-system-dev (rwrcucfisfvdmiyssghu, ap-south-1) and matched to versioned SQL. Both staff-invite and document-access are active. Hosted verification used rolled-back synthetic transactions. At the final check there were zero Auth identities, zero schools and two private buckets. No real student or financial data was used.
+
+## Release checks still open
+
+- A trusted administrator must verify the actual owner and school, invite the Principal and run the restricted bootstrap described in [the database guide](supabase/README.md). No identity was assumed. Without this step real staff cannot open a school.
+- The hosted Auth configuration endpoint reported email verification on and anonymous sign-ins off. The hosted registration toggle remained on. The invitation trigger rejects uninvited account creation at commit. The Supabase connector has no Auth settings update tool and the Cloud browser could not start for dashboard access. Turn off public signup, set the intended Site URL, allow the app redirect URLs, configure SMTP and verify real invitation and recovery delivery before release.
+- Test a real private file upload, signed download expiry, cancellation and removal over Storage HTTP. SQL scope tests and anonymous Edge denials passed. A network interruption can leave an orphan, so reconcile staged records against Storage.
+- Only Expo exports and Chromium mobile-width tests were available here. Run the [Maestro flow](.maestro/staff.yaml) on Android and iOS test builds and verify secure persistence, keyboard behavior, file picking and PDF sharing. No signed builds or publication.
+- Exercise isolated hosted database and object backup restoration. The synthetic template-clone test does not cover hosted backup retention or Storage bytes. The complete local Docker stack exceeded the workspace disk budget. Fresh schema tests used embedded PostgreSQL with stand-in Auth and Storage schemas.
+- Review defaults with the owner. Rankings use sum earned over sum possible, include ties at tenth by default, and restrict cross-grade ranking unless enabled. Section authorization replaces individual submission review. Operating cost review is off until a threshold is set. Payments settle authorized charges oldest first. One primary guardian and one effective teacher per section are supported. The scoped workspace snapshot is paginated on the client. Load-test larger school histories before production.
+
+## Verification after final changes
+
+- Node 24, npm ci, npm run typecheck, npm run lint, and ESLint for the local seed script passed.
+- npm test passed 9 tests including the multi-identity transaction suite. It covers 470 valid and 30 invalid rows, failed batch rollback, concurrent payments, reversals, expense retries, previous dues, historical results, delegated entry changes, RLS, session revocation and restore.
+- npx expo export --platform all produced web, Android and iOS bundles. npm run journey passed with isolated Auth transport and the real SQL gateway in PostgreSQL, including a spreadsheet download and print document rendering. Mobile-width tests covered admission, file selection, preview cancellation and revocation.
+- Supabase Auth and REST probes denied anonymous access to the invitation function (401), document function (403) and RPC (401). Development SQL verified the invitation update sequence, owner session, school isolation and fixture schema in rollback-only transactions. Advisors reported only informational deny-by-default RLS and unused-index findings.
+- Migration 20261225142447 removed direct Storage reads so the caller cannot choose an arbitrary signing lifetime. Links are issued by the Edge function for 60 seconds. Retry references protect operations and payroll.
 
 ## Implementation run
 - M1 inventory and requirements mapping complete. See PLAN.md. No existing owner identity or school data in development. Do not grant access without owner verification.
@@ -16,5 +29,5 @@ Existing schools and staff_memberships tables have read-only policies for active
 - First fresh replay passed on embedded PostgreSQL 17.12 with simulated auth and storage schemas, seven identities, 500-row preview, rollback/replay, direct denials, concurrent payments, corrections, promotion, storage and template restoration. This does not test GoTrue or Storage HTTP.
 - Hosted migration 20261225114828 applied to development and local filename aligned to Supabase history. Security advisor only reported intentionally closed tables. Performance advisor only reported unused indexes. staff-invite deployed with explicit caller token verification via getUser before permission RPC. Generated types saved in src/database.types.ts. A hosted synthetic Principal and unrelated identity passed a rollback-only session and isolation check. No persistent school or Principal created.
 - M1–M3 UI implemented in Office, Admin, Students and Results. Section authorization, admission preview/correction, file staging, dated marks and historical views use the same RPC. Excel 500-row literal-text round trip passed. App journey, hosted email flow and hardware checks pending.
-- M4–M5 screens implemented for team access, fee rules, receipts and corrections, costs and disbursement, reporting, drill-down, PDF and Excel. Financial analytics tests cover leap-year and previous periods, reversals, category sums and current balances. 
+- M4–M5 screens implemented for team access, fee rules, receipts and corrections, costs and disbursement, reporting, drill-down, PDF and Excel. Financial analytics tests cover leap-year and previous periods, reversals, category sums and current balances.
 - M6 first pass. Three Expo exports and 9 automated tests passed. Chromium desktop and phone-size journey passed using disposable PostgreSQL with synthetic HTTP Auth. Hosted Auth settings show email verification on, anonymous access off and the public signup toggle on. Migration 20261225141937 defers the invite condition until after GoTrue writes invited_at. Anonymous RPC and invitation HTTP probes returned 401. The complete Docker stack failed to unpack the Postgres image due to disk space. No real invitation sent.

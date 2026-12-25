@@ -1,0 +1,25 @@
+appId: com.infinetic.schooloffice
+---
+- launchApp:
+    clearState: true
+- assertVisible: Welcome back
+- tapOn: Email address
+- inputText: ${STAFF_EMAIL}
+- tapOn: Password
+- inputText: ${STAFF_PASSWORD}
+- hideKeyboard
+- tapOn: Sign in
+- extendedWaitUntil:
+    visible: Overview
+    timeout: 25000
+- tapOn: Menu
+- assertNotVisible: Payroll
+- tapOn: Students
+- assertVisible: "Student directory.*"
+- assertVisible: New admission
+- tapOn: New admission
+- assertVisible: Admission number
+- tapOn: Cancel
+- tapOn: Menu
+- tapOn: Sign out
+- assertVisible: Welcome back

@@ -1,1 +1,11 @@
-{"build":{"development":{"distribution":"internal","android":{"buildType":"apk"},"ios":{"simulator":true}},"preview":{"distribution":"internal"},"production":{"autoIncrement":true}}}
+{
+  "build": {
+    "development": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": true }
+    },
+    "preview": { "distribution": "internal" },
+    "production": { "autoIncrement": true }
+  }
+}
