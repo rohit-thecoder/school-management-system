@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+.env*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.pem
+credentials.json
+supabase/.temp/
+*.tgz
+*.log
