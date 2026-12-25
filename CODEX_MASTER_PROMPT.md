@@ -17,3 +17,8 @@ One Expo Router application with strict TypeScript and React Native Web, Android
 
 ## Handoff
 Keep PLAN.md and PROGRESS.md current after each milestone. Record schema decisions, commands, test outcomes, limitations and next action. Update README for local use and environment configuration. Commit coherent changes when authorized. If external credentials or hardware are unavailable, finish independent code and tests, then identify exact remaining checks. Report changed files, completed workflows, tests and real blockers. Never paste secrets in logs, chat or Git.
+
+## Supabase development target
+Infinetic Studios / school-management-system-dev / ap-south-1. Project ref rwrcucfisfvdmiyssghu. Do not create a duplicate project. Verify the ref before writing. Migration 20261225112927 is already applied remotely. Inspect schema and migration history before extending it. No remote resets.
+Use the connected Supabase integration to fetch the publishable key for this exact project and set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in ignored .env.local alongside EXPO_PUBLIC_SUPABASE_URL=https://rwrcucfisfvdmiyssghu.supabase.co. Never commit keys. If the integration is absent, use local development and explain how to connect it.
+Existing schools and staff_memberships tables have read-only policies for active members. No client writes. Private buckets student-documents and finance-invoices need scoped policies before use. No Principal account has been provisioned. Bootstrap securely with verified owner identity, never auto-promote the first signup.
