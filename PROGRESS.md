@@ -7,3 +7,6 @@ Next follow CODEX_MASTER_PROMPT.md from step 1. Build the schema, access policie
 Infinetic Studios / school-management-system-dev / ap-south-1. Project ref rwrcucfisfvdmiyssghu. Do not create a duplicate project. Verify the ref before writing. Migration 20261225112927 is already applied remotely. Inspect schema and migration history before extending it. No remote resets.
 Use the connected Supabase integration to fetch the publishable key for this exact project and set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in ignored .env.local alongside EXPO_PUBLIC_SUPABASE_URL=https://rwrcucfisfvdmiyssghu.supabase.co. Never commit keys. If the integration is absent, use local development and explain how to connect it.
 Existing schools and staff_memberships tables have read-only policies for active members. No client writes. Private buckets student-documents and finance-invoices need scoped policies before use. No Principal account has been provisioned. Bootstrap securely with verified owner identity, never auto-promote the first signup.
+
+## Implementation run
+- M1 inventory and requirements mapping complete. See PLAN.md. No existing owner identity or school data in development. Do not grant access without owner verification.
