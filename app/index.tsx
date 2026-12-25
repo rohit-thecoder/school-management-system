@@ -1,54 +1,87 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { balance } from '../src/fees';
+import {useCallback,useEffect,useState} from 'react'
+import {ActivityIndicator,KeyboardAvoidingView,Platform,ScrollView,View,Pressable,Linking} from 'react-native'
+import {SafeAreaView} from 'react-native-safe-area-context'
+import {useFonts,Manrope_500Medium,Manrope_800ExtraBold} from '@expo-google-fonts/manrope'
+import Feather from '@expo/vector-icons/Feather'
+import type {Session} from '@supabase/supabase-js'
+import {db,message,request,emptyId,type School} from '../src/api'
+import {T,Field,Button,blue,s,muted,compact,Banner,navy} from '../src/ui'
+import Campus from '../src/Campus'
+import Office from '../src/Office'
 
-const roster = [
-  ['10-A','Aarav',1000000,600000], ['10-A','Diya',1000000,1000000],
-  ['10-B','Anaya',800000,0], ['10-B','Kabir',800000,600000],
-] as const;
-const money = (p:number) => '₹'+(p/100).toLocaleString('en-IN');
-
-export default function Home() {
-  const [section, select] = useState('All');
-  const rows = roster.filter(([s]) => section === 'All' || s === section);
-  const due = rows.reduce((n,[,,c,p]) => n + balance(c,p).due,0);
-  const collected = rows.reduce((n,[,,,p]) => n+p,0);
-  return <SafeAreaView style={{flex:1,backgroundColor:'#f2f6fa'}}>
-    <ScrollView contentContainerStyle={s.page}>
-      <Text style={s.tag}>SCHOOL OFFICE   /   PRINCIPAL PREVIEW</Text>
-      <Text style={s.title}>Student fees</Text>
-      <Text style={s.body}>Sample data only · No live accounts connected</Text>
-      <View style={s.row}>{['All','10-A','10-B'].map(item =>
-        <Pressable key={item} accessibilityRole="button" accessibilityState={{selected:item===section}}
-          onPress={()=>select(item)} style={[s.tab,item===section && {backgroundColor:'#184cbd'}]}>
-          <Text style={{color:item===section?'white':'#153455'}}>{item}</Text>
-        </Pressable>)}</View>
-      <View style={s.row}>{[['Collected',money(collected)],['Outstanding',money(due)]].map(([label,value])=>
-        <View key={label} style={s.card}><Text style={s.body}>{label}</Text>
-          <Text style={s.value}>{value}</Text></View>)}</View>
-      <Text style={s.tag}>ROSTER   /   {rows.length} STUDENTS</Text>
-      <View style={s.list}>{rows.map(([group,name,c,p])=>{
-        const result=balance(c,p);
-        return <View key={name} style={s.line}>
-          <View><Text style={s.name}>{name}</Text><Text style={s.body}>{group}</Text></View>
-          <View style={{alignItems:'flex-end'}}><Text style={s.name}>{money(result.due)} due</Text>
-            <Text style={{color:result.due?'#944109':'#007453'}}>{result.status}</Text></View>
-        </View>;
-      })}</View>
-    </ScrollView>
-  </SafeAreaView>;
+const web=Platform.OS==='web'
+function Login({reset,onDone}:{reset:boolean;onDone:()=>void}){
+ const small=compact(),[email,setEmail]=useState(''),[pw,setPw]=useState(''),[forgot,setForgot]=useState(false)
+ const [busy,wait]=useState(false),[error,fail]=useState(''),[sent,send]=useState(false)
+ async function submit(){
+ if(!db||busy)return
+ fail('');wait(true)
+ try{
+ if(!reset&&!/^\S+@\S+\.\S+$/.test(email.trim()))throw Error('Enter your school email address.')
+ if(!forgot&&pw.length<(reset?10:1))throw Error(reset?'Use at least 10 characters.':'Enter your password.')
+ const result=reset?await db.auth.updateUser({password:pw}):forgot?await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:web?window.location.origin:'schooloffice://'}):await db.auth.signInWithPassword({email:email.trim(),password:pw})
+ if(result.error)throw result.error
+ if(forgot)send(true)
+ if(reset)onDone()
+ }catch(e){fail(message(e))}finally{wait(false)}
+ }
+ const logo=<View style={s.row}><View style={[s.center,{backgroundColor:blue,width:42,height:42,borderRadius:13}]}><Feather name="book-open" size={24} color="white"/></View><T size={21} bold>School Office</T></View>
+ return <SafeAreaView style={{flex:1,backgroundColor:'white'}}><KeyboardAvoidingView style={{flex:1}} behavior={web?undefined:'padding'}>
+ <ScrollView contentContainerStyle={{flexGrow:1,flexDirection:small?'column':'row',padding:small?0:20}}>
+ <View style={{flex:small?undefined:1,height:small?200:undefined,minHeight:small?200:600,borderRadius:small?0:24,overflow:'hidden',backgroundColor:'#c5dfff'}}>
+ <View style={{position:'absolute',inset:0}}><Campus/></View>
+ <View style={{padding:small?20:36,alignItems:'flex-start'}}>{logo}</View>
+ </View>
+ <View style={[s.center,{flex:1,paddingHorizontal:small?24:46,paddingVertical:small?28:54}]}>
+ <View style={{gap:22,width:'100%',maxWidth:397}}>
+ <View style={{gap:8}}><View style={s.row}><View style={{width:24,height:2,backgroundColor:blue}}/><T bold style={s.caption} color={blue}>Staff portal</T></View>
+ <T size={small?30:37} bold style={{letterSpacing:-1.4}}>{reset?'Set your password':forgot?'Reset password':'Welcome back'}</T>
+ <T color={muted} size={15}>{reset?'Use at least 10 characters for your new password.':forgot?'We’ll send a recovery link to your school email.':'Sign in to your school workspace.'}</T></View>
+ {!reset&&<Field icon="mail" label="Email address" value={email} change={setEmail} email placeholder="you@school.edu"/>}
+ {!forgot&&<Field label={reset?'New password':'Password'} icon="lock" secret value={pw} change={setPw} placeholder="Enter your password" submit={submit}/>}
+ {!reset&&!forgot&&<Pressable accessibilityRole="button" style={{alignSelf:'flex-end',marginTop:-10}} hitSlop={10} onPress={()=>{setForgot(true);fail('')}}><T color={blue} bold size={13}>Forgot password?</T></Pressable>}
+ {(!db||error)&&<Banner>{error||'Add the Supabase URL and publishable key to .env.local.'}</Banner>}
+ {sent&&<T color={blue}>Check your inbox for a recovery link.</T>}
+ <Button style={{minHeight:52}} primary disabled={busy||!db} label={busy?'Please wait…':reset?'Save password':forgot?'Send recovery link':'Sign in'} icon="arrow-right" onPress={submit}/>
+ {forgot?<Button label="Back to sign in" onPress={()=>{setForgot(false);send(false);fail('')}}/>:<View style={[s.row,s.center,{borderTopWidth:1,borderColor:'#e3eaf4',paddingTop:23,marginTop:8}]}><Feather name="shield" color={muted} size={16}/><T color={muted} size={13}>Access by staff invitation only</T></View>}
+ </View></View>
+ </ScrollView></KeyboardAvoidingView></SafeAreaView>
 }
-const s=StyleSheet.create({
-  page:{maxWidth:900,width:'100%',alignSelf:'center',padding:22,gap:16},
-  tag:{fontSize:12,letterSpacing:1.2,fontWeight:'700',color:'#2556a6',marginTop:18},
-  title:{fontSize:34,fontWeight:'800',color:'#102945'},
-  body:{color:'#516581',fontSize:15},
-  row:{flexDirection:'row',gap:10,flexWrap:'wrap'},
-  tab:{backgroundColor:'#e0e8f3',paddingHorizontal:20,paddingVertical:14,borderRadius:24},
-  card:{flexGrow:1,flexBasis:140,backgroundColor:'white',borderRadius:18,padding:18,gap:10},
-  value:{fontSize:25,fontWeight:'700',color:'#112e4b'},
-  list:{backgroundColor:'white',borderRadius:18,paddingHorizontal:18},
-  line:{flexDirection:'row',justifyContent:'space-between',paddingVertical:16,borderBottomWidth:1,borderColor:'#edf2fa'},
-  name:{fontSize:17,fontWeight:'600',color:'#142e50',marginBottom:5}
-});
+export default function Home(){
+ const [fonts,fontError]=useFonts({Regular:Manrope_500Medium,Strong:Manrope_800ExtraBold,...Feather.font})
+ const [session,setSession]=useState<Session|null|undefined>(undefined)
+ const [reset,setReset]=useState(()=>web&&typeof location!=='undefined'&&/type=(invite|recovery)/.test(location.hash))
+ const [schools,setSchools]=useState<School[]>(),[school,select]=useState<School>(),[error,fail]=useState('')
+ useEffect(()=>{
+ const api=db
+ if(!api){setSession(null);return}
+ const {data}=api.auth.onAuthStateChange((event,current)=>{
+ if(event==='PASSWORD_RECOVERY')setReset(true)
+ if(!current){select(undefined);setSchools(undefined)}
+ setSession(current)})
+ async function link(url:string|null|undefined){
+ if(!url)return
+ const params=new URLSearchParams(url.split('#')[1]||'')
+ const access_token=params.get('access_token'),refresh_token=params.get('refresh_token')
+ if(access_token&&refresh_token){setReset(true);const r=await api!.auth.setSession({access_token,refresh_token});if(r.error)fail(r.error.message)}
+ }
+ const handler=!web?Linking.addEventListener('url',e=>link(e.url)):undefined
+ if(!web)Linking.getInitialURL().then(link)
+ return ()=>{data.subscription.unsubscribe();handler?.remove()}
+ },[])
+ const refresh=useCallback(async()=>{
+ fail('');setSchools(undefined)
+ try{const a=await request(emptyId,'me');setSchools(a.schools);if(a.schools.length===1)select(a.schools[0])}
+ catch(e){fail(message(e))}
+ },[])
+ useEffect(()=>{if(session&&!reset)void refresh()},[session?.user.id,reset,refresh])
+ if(!fonts&&!fontError||session===undefined)return <ActivityIndicator style={{flex:1}} color={blue}/>
+ if(!session||reset)return <Login reset={!!session&&reset} onDone={()=>setReset(false)}/>
+ if(school)return <Office school={school} key={school.id} switchSchool={(schools?.length??0)>1?()=>select(undefined):undefined}/>
+ return <SafeAreaView style={[s.center,s.stack,{flex:1,padding:30,backgroundColor:'white'}]}>
+ <T size={24} color={navy} bold>{error?'Unable to load schools':!schools?'Loading…':schools.length?'Choose a school':'No active school access'}</T>
+ {error?<Banner>{error}</Banner>:schools?.length===0&&<T color={muted}>Ask your Principal to verify your staff invitation.</T>}
+ {schools?.map(o=><Button key={o.id} label={o.name} onPress={()=>select(o)} primary/>)}
+ <Button label="Retry" onPress={refresh}/><Button label="Sign out" onPress={()=>db?.auth.signOut({scope:'local'})}/>
+ </SafeAreaView>
+}

@@ -9,7 +9,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "test": "node --test tests/*.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app src tests",
+    "journey": "node tests/browser.js"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "0.4.3",

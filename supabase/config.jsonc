@@ -1,0 +1,50 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "school-management-system",
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": [
+      "public"
+    ],
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "port": 54322,
+    "major_version": 17
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    "additional_redirect_urls": [
+      "http://localhost:3000",
+      "schooloffice://"
+    ],
+    "jwt_expiry": 3600,
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 10,
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      "enable_confirmations": true,
+      "secure_password_change": true
+    }
+  },
+  "functions": {
+    "staff-invite": {
+      "verify_jwt": false
+    }
+  },
+  "edge_runtime": {
+    "enabled": true,
+    "inspector_port": 54983
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "storage": {
+    "enabled": true,
+    "file_size_limit": "5MiB"
+  }
+}

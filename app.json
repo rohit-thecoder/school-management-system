@@ -1,1 +1,1 @@
-{"expo":{"name":"School Office","slug":"school-management-system","scheme":"schooloffice","plugins":["expo-router"],"web":{"bundler":"metro"}}}
+{"expo":{"name":"School Office","slug":"school-management-system","scheme":"schooloffice","plugins":["expo-router","expo-secure-store","expo-font"],"web":{"bundler":"metro"},"android":{"package":"com.infinetic.schooloffice"},"ios":{"bundleIdentifier":"com.infinetic.schooloffice","supportsTablet":true}}}

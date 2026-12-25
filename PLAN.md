@@ -31,3 +31,5 @@ Proposed defaults for validation, pending owner review. Individual invitations, 
 
 ### Verification ledger
 M1–M4 database acceptance covered in tests/database.mjs via public.office_request, the office schema, table grant denials, and scoped_upload/scoped_download RLS. Live Auth, UI and cross-platform acceptance tracked separately. M5 and M6 in progress.
+M1–M3 screens now implemented under app/index.tsx using src/Office.tsx and src/{Admin,Students,Results}.tsx. Workbook coverage lives in tests/excel.mjs. Remote smoke uses temporary claims and rollback. Email and native runtime checks remain open.
+M4–M5 screens in src/Finance.tsx and src/Overview.tsx use the reconciliation functions in src/analytics.ts. See tests/analytics.mjs for comparison and ranking edge cases. M6 Chromium journeys in tests/browser.js run the exported app against isolated database sessions. Device and email acceptance remain separate.
