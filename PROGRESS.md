@@ -10,3 +10,7 @@ Existing schools and staff_memberships tables have read-only policies for active
 
 ## Implementation run
 - M1 inventory and requirements mapping complete. See PLAN.md. No existing owner identity or school data in development. Do not grant access without owner verification.
+- M1–M2 database. Private gateway, verified sessions and invitations, custom roles, ceilings, assignments, enrollment, imports and storage written. Role permissions and delegation limits use arrays on roles. Enrollment scope links files and results. Department membership is explicit, without automatic inheritance. Auth signup is gated by invitation. Application and hosted verification pending.
+- M3 database. Subjects belong to a session exam. Missing scores are absent rows. Dated teacher joins and weighted comparisons will be handled by the scoped client.
+- M4 database. One expenses relation with separate branch checks, approval history and compensation, integer paise. School-level advisory lock serializes mutations. Charges apply on registration or rule creation. No default charges.
+- First fresh replay passed on embedded PostgreSQL 17.12 with simulated auth and storage schemas, seven identities, 500-row preview, rollback/replay, direct denials, concurrent payments, corrections, promotion, storage and template restoration. This does not test GoTrue or Storage HTTP.

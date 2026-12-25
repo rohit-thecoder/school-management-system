@@ -28,3 +28,6 @@ The six milestones below follow SCHOOL_ERP. W numbers trace WORKFLOWS. Master st
 | [ ] | M6 W14 release | development only, backup and recovery | fresh migration replay, synthetic fixture restore, advisors, Edge and Auth checks, no keys tracked, verify main after push |
 
 Proposed defaults for validation, pending owner review. Individual invitations, section-level entry, minimal personal fields, independent archive/restore, private files immediately available to authorized staff, offline INR, configurable expense approval and ranking rules. No student, parent, standalone admin, biometric, AI or gateway features. Explicit user request for native Expo targets takes precedence over the older scope note.
+
+### Verification ledger
+M1–M4 database acceptance covered in tests/database.mjs via public.office_request, the office schema, table grant denials, and scoped_upload/scoped_download RLS. Live Auth, UI and cross-platform acceptance tracked separately. M5 and M6 in progress.
