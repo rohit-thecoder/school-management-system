@@ -330,6 +330,7 @@ export function Editor({
                     value={value}
                     change={change}
                     label={label}
+                    email={x.key === "email"}
                     placeholder={
                       x.kind === "date"
                         ? "YYYY-MM-DD"

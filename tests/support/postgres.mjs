@@ -12,6 +12,7 @@ export async function schoolFixture(t, port = 55132) {
     user: "postgres",
     password: randomUUID(),
     persistent: false,
+    postgresFlags: ["-c", "unix_socket_directories="],
     autoRehydrateSymlinks: true,
     onLog: () => {},
     onError: () => {},

@@ -576,55 +576,194 @@ function FinanceReport({ available }: { available: Branch[] }) {
   );
 }
 export default function Overview() {
-  const { d, can, goto } = useOffice();
+  const { d, can, goto, section } = useOffice();
   const available = branches.filter(
     (b) => can("finance") || d.departments.some((x) => x.branch === b),
   );
   const academic = !!d.teaching.length || d.principal;
   return (
     <>
-      {d.principal && !d.sections.length && (
-        <Panel title="Set up your school">
+      <View
+        style={[
+          s.panel,
+          { backgroundColor: "#e8efff", borderColor: "#ccdafa", padding: 22 },
+        ]}
+      >
+        <T size={11} bold color={blue} style={{ letterSpacing: 1.6 }}>
+          QUICK ACTIONS
+        </T>
+        <T bold size={22}>
+          {d.principal
+            ? "School administration"
+            : can("assign")
+              ? "Staff & academic coordination"
+              : academic
+                ? "My classroom"
+                : available.length
+                  ? "Finance workspace"
+                  : "Your school access"}
+        </T>
+        {!d.principal && !academic && !available.length && !d.rights.length && (
           <T color={muted}>
-            Start with an academic session, a class and its sections. Invite
-            staff and assign teachers when your roster is ready.
+            Your membership is active. Check My access for the role or section
+            assignment you still need.
           </T>
-          <View style={s.row}>
+        )}
+        <View style={s.row}>
+          {can("invite") && (
             <Button
-              label="Set up classes"
               primary
+              label="Manage staff"
+              icon="user-plus"
+              onPress={() => goto("Staff")}
+            />
+          )}
+          {(can("assign") || can("setup")) && (
+            <Button
+              label="Classes & assignments"
               icon="layers"
               onPress={() => goto("Classes")}
             />
-            <Button label="Manage staff" onPress={() => goto("Staff")} />
+          )}
+          {!d.principal && academic && (
+            <Button
+              primary
+              label="Open roster"
+              icon="users"
+              onPress={() => goto("Students")}
+            />
+          )}
+          {!d.principal && (academic || can("exam")) && (
+            <Button
+              label="Exams & results"
+              icon="award"
+              onPress={() => goto("Results")}
+            />
+          )}
+          {!d.principal && can("finance") && (
+            <Button
+              primary
+              label="Manage teams"
+              onPress={() => goto("Teams")}
+            />
+          )}
+          {can("review") && (
+            <Button
+              label="Review plans"
+              icon="clipboard"
+              onPress={() => goto("Work plans")}
+            />
+          )}
+          {!d.principal && (
+            <Button
+              label="Check access"
+              icon="shield"
+              onPress={() => goto("My access")}
+            />
+          )}
+        </View>
+      </View>
+      {!d.principal && (can("assign") || can("review")) && (
+        <View style={[s.row, { alignItems: "stretch" }]}>
+          {(
+            [
+              [
+                "Active staff",
+                d.staff_memberships.filter((m) => m.active).length,
+              ],
+              ["Sections", d.sections.length],
+              [
+                "Current assignments",
+                d.teacher_assignments.filter(
+                  (a) => a.starts <= d.today && a.ends >= d.today,
+                ).length,
+              ],
+              [
+                "Plans to review",
+                d.staff_plans.filter((p) => p.status !== "Reviewed").length,
+              ],
+            ] as const
+          ).map(([label, n]) => (
+            <View key={label} style={[s.panel, s.grow, { gap: 4 }]}>
+              <T color={muted}>{label}</T>
+              <T size={28} bold>
+                {n}
+              </T>
+            </View>
+          ))}
+        </View>
+      )}
+      {!d.principal && can("assign") && (
+        <Panel title="Section coverage">
+          {!d.sections.length && (
+            <T color={muted}>
+              Start in Classes. Add the academic session, create a class, then
+              create each section.
+            </T>
+          )}
+          {d.sections.slice(0, 6).map((z) => {
+            const a = d.teacher_assignments.find(
+              (x) =>
+                x.section_id === z.id &&
+                x.starts <= d.today &&
+                x.ends >= d.today,
+            );
+            return (
+              <View
+                key={z.id}
+                style={[
+                  s.spread,
+                  {
+                    paddingVertical: 8,
+                    borderBottomWidth: 1,
+                    borderBottomColor: "#e4ebf4",
+                  },
+                ]}
+              >
+                <T bold>{section(z.id)}</T>
+                <T color={muted}>{a?.teacher || "No current teacher"}</T>
+                <T bold color={a?.entry ? mint : blue}>
+                  {!a
+                    ? "Needs assignment"
+                    : a.entry
+                      ? "Entry enabled"
+                      : "Read only"}
+                </T>
+              </View>
+            );
+          })}
+          <View style={s.row}>
+            <Button
+              label="Manage assignments"
+              icon="layers"
+              onPress={() => goto("Classes")}
+            />
+            {can("delegate") && (
+              <Button
+                label="Grant staff roles"
+                icon="users"
+                onPress={() => goto("Staff")}
+              />
+            )}
           </View>
+        </Panel>
+      )}
+      {!d.principal && !!d.teaching.length && (
+        <Panel title="Assigned sections">
+          {d.teaching.map((id) => (
+            <View key={id} style={s.spread}>
+              <T bold>{section(id)}</T>
+              <T color={d.entry.includes(id) ? mint : muted}>
+                {d.entry.includes(id)
+                  ? "Roster and marks entry enabled"
+                  : "Read only · Contact the Vice Principal"}
+              </T>
+            </View>
+          ))}
         </Panel>
       )}
       {!!available.length && <FinanceReport available={available} />}
       {academic && <Academics />}
-      {!available.length && !academic && (
-        <Panel title="Staff workspace">
-          <T color={muted}>
-            Your assigned sections and departments will appear here.
-          </T>
-          <View style={s.row}>
-            {can("assign") && (
-              <Button
-                label="Teacher assignments"
-                onPress={() => goto("Classes")}
-              />
-            )}
-            {can("invite") && (
-              <Button label="Manage staff" onPress={() => goto("Staff")} />
-            )}
-            <Button
-              primary
-              label={can("review") ? "Review plans" : "Submit a work plan"}
-              onPress={() => goto("Work plans")}
-            />
-          </View>
-        </Panel>
-      )}
     </>
   );
 }

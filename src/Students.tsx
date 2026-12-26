@@ -110,9 +110,11 @@ export default function Students() {
   const assigned = d.sections
     .filter((z) => d.teaching.includes(z.id))
     .map((z) => ({ id: z.id, name: section(z.id) }));
-  const chosen =
-    groups.find((z) => z.id === sec)?.id ||
-    (groups.length === 1 ? groups[0].id : "");
+  const chosen = sec
+    ? groups.find((z) => z.id === sec)?.id
+    : groups.length === 1
+      ? groups[0].id
+      : "";
   const students = new Map(d.students.map((st) => [st.id, st]));
   const student = (key: string) => students.get(key)!;
   const roster = d.enrollments.filter(
@@ -335,7 +337,7 @@ export default function Students() {
         </View>
       </View>
       <View style={s.row}>
-        {groups.length ? (
+        {groups.length && (!sec || chosen) ? (
           <>
             <Button
               primary
@@ -367,8 +369,8 @@ export default function Students() {
           </>
         ) : (
           <Button
-            label={d.principal ? "Set up classes" : "Request entry access"}
-            onPress={() => goto(d.principal ? "Classes" : "Work plans")}
+            label={d.principal ? "Set up classes" : "View my access"}
+            onPress={() => goto(d.principal ? "Classes" : "My access")}
           />
         )}
       </View>

@@ -1,52 +1,20 @@
-# School Office • Web handbook
+# School Office • Staff handbook
 
-Start with [a practice school](#1-try-it-on-your-computer). Then [set up a connected school](#3-register-a-connected-school) with the verified Principal. Use [the role table](#4-assign-and-remove-access) to give each person the access they need. The [technical guide](#6-how-security-works) explains where the database enforces these decisions.
+## 1. Start with an individual login
 
-## 1. Try it on your computer
+Use the connected school website. Choose **Sign in** with the email that received your invitation. A school and verified Principal must exist first. See section 3 for that one-time setup. On a narrow screen, tap **Menu**. Use separate browser profiles for different users. Do not share a Principal password.
 
-On Windows, install Node.js 24 and Git. In PowerShell, open the existing school-management-system folder. Stop Expo with **Ctrl+C** if you are using the same terminal. Run each command separately.
+## 2. From Principal to first admission
 
-```powershell
-git pull --ff-only origin main
-npm ci
-npm run practice
-```
+1. **Principal → Staff → Invite staff**. Enter the future Vice Principal’s own **Staff email**. They accept the link, set a password and open the school. Refresh to see their membership.
+2. **Principal → Staff → Grant role**. Select the accepted member and **Vice Principal**. Save. Leave Valid through blank for an open-ended grant. Ask them to refresh and check **Staff**, **Classes**, **Results** and **Activity**.
+3. **Vice Principal → Staff**. Repeat the invitation and grant process for each teacher. Choose **Class Teacher**. This label alone does not authorize a class.
+4. **Vice Principal → Classes**. Create the academic session first with its dates. Create Grade 10 once, then add sections A and B separately using that class and session.
+5. **Classes → Assign teacher**. Select the staff member, section, dates within the session and **Allow roster and marks entry**. Save. Repeat for each section. Check **Section coverage**. Use **Change entry rights** to switch an existing assignment from read-only to editing. End a previous overlapping assignment first.
+6. **Teacher → My access**. Confirm the section and Entry enabled. Go to **Students → New admission**. Enter admission number, roll, name, phone, guardian and guardian phone. Choose **Preview admission → Confirm valid rows → Confirm**. Entry permission is granted for the assignment, not a separate approval for each submission.
+7. **Principal → Students**. Check the student and section. Another teacher must only see their own assigned sections. Use section 5 for imports, marks and fees.
 
-For a first checkout, run `git clone https://github.com/rohit-thecoder/school-management-system.git` and `cd school-management-system` before installing dependencies. Wait for the ready message. Open **[the practice page](http://127.0.0.1:4173/practice/)** in a recent desktop browser with WebAssembly enabled. Keep PowerShell open. Stop the server with **Ctrl+C**.
-
-This separate web test build runs the app's screens and migrations using PostgreSQL in memory inside the tab. No password, Docker, Supabase project or Expo environment file is needed. Each tab has its own records. **Reloading or closing the tab discards the school.** Files you export stay on your computer. Use only fictional data. The practice identities and session checks are simulated. Email, password recovery and private file storage require the connected app.
-
-### Explore Willow Academy
-
-Choose **Explore Willow Academy**. Give the local database time to load. You start on **Overview** as Principal. Use **Switch role** at the top to move between accounts without reloading. On a narrow screen, press **Menu** to open navigation.
-
-| Practice account | Try this | What you should see initially |
-| --- | --- | --- |
-| Principal | Open **Students**, then **Overview** | 15 students. ₹78,000 collected less ₹8,525 operations and ₹26,500 payroll leaves ₹42,975 cash surplus. |
-| Vice Principal | Open **Classes** and **Work plans** | Teacher assignments and staff plans. No Payroll menu. |
-| Teacher A | Open **Students** and look for Mira Kapoor | 13 students in Grade 10 A. No Grade 10 B roster. |
-| Teacher B | Open **Students** and look for Sahil Kumar | 2 students in Grade 10 B. No Grade 10 A roster. |
-| Finance Head | Open **Teams** | Fees, Operations and Payroll. No full academic directory by default. |
-| Fee clerk | Open **Student fees** | 13 accounts in Grade 10 A. No payroll access. |
-| Operations clerk | Open **Operations** | Campus Power expense. No fee accounts. |
-| Payroll clerk | Open **Payroll** | Jules Shah and payroll history. No operating costs. |
-| Staff | Use **Work plans → Submit plan** | Submit a request, switch to Vice Principal and review the same plan. |
-
-**Try removing access.** As Principal, go to **Classes → Change entry rights**, select Teacher A's assignment, set **Allow entry** to No and save. Switch to Teacher A. The roster remains visible but editing is restricted. Restore entry as Principal. A role label alone does not give or remove roster access.
-
-## 2. Practice creating your own school
-
-Reload the practice page. Under **Set up a school**, enter a fictional name and choose **Practice setup**. You start with one Principal and eight staff accounts that have already accepted simulated invitations. Only the Principal starts with elevated rights.
-
-1. Open **Settings → Edit school settings**. Choose the school timezone, for example `Asia/Kolkata`. Leave the expense review threshold blank to disable review or enter zero to review every operating expense.
-2. Open **Staff → Grant role**. Select `vp@example.invalid`, select **Vice Principal**, and save. Leave **Valid through** blank for an open-ended grant. Switch to **vp**. The Classes menu should now appear.
-3. In **Classes**, select **Session**. Give it a name and dates that include today. Use YYYY-MM-DD. Next create **Class** named Grade 10, then **Section** named A using that class and session. Repeat for section B.
-4. In **Classes → Assign teacher**, select `teacher-a@example.invalid`, section A, dates inside the session covering today and **Allow roster and marks entry → Yes**. Assign Teacher B to B. The same teacher can be assigned several sections. Each section can have only one teacher for any date.
-5. Switch to **teacher-a**. In **Students → New admission**, fill the required fields with fictional data. Select **Preview admission → Confirm valid rows → Confirm**. Check the new student as Principal. Switch to **teacher-b** to check isolation.
-6. Switch to **vp**. In **Staff → Grant role**, give `finance@example.invalid` the **Finance Head** role. Switch to **finance**.
-7. Use **Teams → New department** to create a Fees team with section A, an Operations department and a Payroll department. Use **Add member** separately for **fees**, **operations** and **payroll**. The selector identifies each account by its example.invalid address. Test the resulting menus.
-
-In this exercise the account picker displays account names. The current grants determine what people can actually do. If you suspend a practice user, switch back to Principal to reactivate them.
+If only Overview and Work plans appear, check you opened the latest connected app. Use **My access**, verify the email, grant and expiry, and press **Refresh**. An invitation adds membership. A role, a dated teaching assignment and a finance team each serve different purposes. Revoking a role does not end a separate section assignment.
 
 ## 3. Register a connected school
 
@@ -101,13 +69,13 @@ select office.bootstrap(
 ) as school_id;
 ```
 
-5. Keep the returned school ID private. The transaction creates the school, active Principal membership, three starter roles and an audit event. Choose **Retry** in the app, or sign in again. Confirm the school name, Principal access and **Activity** entry. Follow section 2 using real invitations in place of the simulated staff. Do not rerun bootstrap to fix a login problem.
+5. Keep the returned school ID private. The transaction creates the school, active Principal membership, three starter roles and an audit event. Choose **Retry** in the app, or sign in again. Confirm the school name, Principal access and **Activity** entry. Follow section 2. Do not rerun bootstrap to fix a login problem.
 
 ## 4. Assign and remove access
 
 ### Onboard a colleague
 
-The Principal or another authorized inviter opens **Staff → Invite staff → School email → Send invitation**. The recipient follows the email and sets a password. An existing confirmed user can sign in again to accept the pending school invitation. The app checks matching email, invitation expiry and the issuer's current authority. School invitations last seven days. The email link can expire sooner. The staff member must open the app before appearing in **School staff**.
+The Principal or another authorized inviter opens **Staff → Invite staff → Staff email → Send invitation**. The recipient follows the email and sets a password. An existing confirmed user can sign in again to accept the pending school invitation. The app checks matching email, invitation expiry and the issuer's current authority. School invitations last seven days. The email link can expire sooner. The staff member must open the app before appearing in **School staff**.
 
 Use **Staff → Grant role** after acceptance. A new staff member has basic access, including Work plans. Staff sign in with individual email addresses at the same web page. If they have more than one active school they can choose a school. To test separate users use separate browser profiles, since tabs can share a real login.
 
@@ -200,6 +168,5 @@ group by s.id;
 | Fee clerk sees no accounts | Verify active membership in the exact Fees department with a section, enrollments and fee rules. Granting the full Finance Head role would expand access to all branches. |
 | Permission denied or session expired | Refresh and sign in again. Inspect membership, current role limits, assignments, team scope and Activity. Never add privileged keys to the app. |
 | Login configuration message | Verify the two public Expo variables, matching project and restart Expo with `--clear`. |
-| Practice changes disappeared | Reloading resets the in-memory database. Choose the connected website for persistent records. |
 
-Before using real personal or financial information, test a verified invitation, password recovery, role revocation, private upload, file expiry and cancellation on the actual web origin. Verify public signup is off, assess the email provider, run multi-user isolation tests and restore encrypted database and Storage backups in an isolated environment. See [release checks](PROGRESS.md) and [database procedures](supabase/README.md). Publish only a fresh, reviewed connected web export over HTTPS. Keep the practice harness out of release artifacts. Android and iOS distribution are separate later steps.
+Before using real personal or financial information, test a verified invitation, password recovery, role revocation, private upload, file expiry and cancellation on the actual web origin. Verify public signup is off, assess the email provider, run multi-user isolation tests and restore encrypted database and Storage backups in an isolated environment. See [release checks](PROGRESS.md) and [database procedures](supabase/README.md). Publish only a fresh, reviewed connected web export over HTTPS. Configure the web host to serve index.html for direct workspace links. Android and iOS distribution are separate later steps.

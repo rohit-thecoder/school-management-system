@@ -1,3 +1,5 @@
+import { useRouter, useLocalSearchParams } from "expo-router";
+import Access from "./Access";
 import { useEffect, useState, useRef } from "react";
 import {
   AppState,
@@ -43,19 +45,32 @@ export default function Office({
   switchSchool?: () => void;
 }) {
   const small = compact(),
-    [drawer, toggle] = useState(false),
-    [page, setPage] = useState("Overview");
+    [drawer, toggle] = useState(false);
+  const router = useRouter();
+  const params = useLocalSearchParams<{ role?: string; module?: string }>();
+  const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
   const [d, set] = useState<Snapshot>(),
     [error, fail] = useState(""),
     [dialog, form] = useState<Dialog>(),
     [busy, wait] = useState(false);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null),
     serial = useRef(0);
+  const lastScope = useRef("");
   async function refresh() {
     const ticket = ++serial.current;
     try {
       const next = await request<Snapshot>(school.id, "snapshot");
       if (ticket === serial.current) {
+        const scope = JSON.stringify([
+          next.user,
+          next.principal,
+          next.rights,
+          next.teaching,
+          next.entry,
+          next.departments,
+        ]);
+        if (lastScope.current !== scope) form(undefined);
+        lastScope.current = scope;
         set(next);
         fail("");
       }
@@ -80,7 +95,10 @@ export default function Office({
     };
   }, [school.id]);
   function goto(name: string) {
-    setPage(name);
+    router.replace({
+      pathname: "/[role]/[module]",
+      params: { role: area, module: slug(name) },
+    });
     toggle(false);
     fail("");
     scroll.current?.scrollTo({ y: 0 });
@@ -102,6 +120,7 @@ export default function Office({
     task(async () => {
       const { error } = await db!.auth.signOut({ scope: "local" });
       if (error) throw error;
+      router.replace("/");
     });
   if (!d)
     return (
@@ -120,6 +139,25 @@ export default function Office({
   const can = (r: string) => d.principal || d.rights.includes(r);
   const branch = (name: string) =>
     can("finance") || d.departments.some((x) => x.branch === name);
+  const currentRoles = d.roles
+    .filter((r) =>
+      d.user_roles.some(
+        (g) =>
+          g.member === d.user &&
+          g.role_id === r.id &&
+          (!g.expires || g.expires >= d.today),
+      ),
+    )
+    .map((r) => r.name);
+  const area = d.principal
+    ? "principal"
+    : currentRoles.includes("Vice Principal")
+      ? "vice-principal"
+      : can("finance") || d.departments.length
+        ? "finance"
+        : d.teaching.length || currentRoles.includes("Class Teacher")
+          ? "teacher"
+          : "staff";
   const menu: [string, Icon, boolean][] = [
     ["Overview", "grid", true],
     ["Students", "users", d.teaching.length > 0 || d.principal],
@@ -130,6 +168,7 @@ export default function Office({
       "user-check",
       ["invite", "delegate", "assign", "review"].some(can),
     ],
+    ["My access", "shield", !d.principal],
     ["Work plans", "clipboard", true],
     ["Teams", "briefcase", can("finance")],
     ["Student fees", "credit-card", branch("Fees")],
@@ -138,9 +177,11 @@ export default function Office({
     ["Activity", "activity", can("review")],
     ["Settings", "settings", can("settings")],
   ];
-  const active = menu.some(([x, , show]) => show && x === page)
-    ? page
-    : "Overview";
+  const allowed =
+    params.role === area &&
+    menu.find(([name, , show]) => show && slug(name) === params.module);
+  const active = allowed ? allowed[0] : "Overview";
+  const denied = !!params.role && !allowed;
   const staff = (id: string) =>
     d.staff_memberships.find((m) => m.user_id === id)?.name || id.slice(0, 8);
   const section = (id: string) => {
@@ -156,31 +197,34 @@ export default function Office({
   };
   const role = d.principal
     ? "Principal"
-    : d.roles
-        .filter((r) =>
-          d.user_roles.some(
-            (g) =>
-              g.member === d.user &&
-              g.role_id === r.id &&
-              (!g.expires || g.expires >= d.today),
-          ),
-        )
-        .map((r) => r.name)
-        .join(" · ") || (d.teaching.length ? "Teacher" : "Staff");
+    : currentRoles.join(" · ") ||
+      (d.teaching.length
+        ? "Teacher"
+        : d.departments.length
+          ? "Finance staff"
+          : "Staff");
   const side = (
     <View
       style={{
-        backgroundColor: "#102748",
-        width: small ? "100%" : 232,
+        backgroundColor: "#0c203b",
+        width: small ? "100%" : 248,
         flex: small ? 1 : undefined,
         padding: 16,
-        gap: 14,
+        gap: 12,
       }}
     >
       <View style={[s.row, { padding: 9, marginVertical: 8 }]}>
         <Feather name="book-open" size={25} color="#81b5ff" />
         <T bold color="white" size={19}>
           School Office
+        </T>
+      </View>
+      <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 4 }}>
+        <T color="#96b2d3" bold size={11} style={{ letterSpacing: 1.5 }}>
+          WORKSPACE
+        </T>
+        <T color="#ffffff" size={16} bold>
+          {role}
         </T>
       </View>
       <ScrollView contentContainerStyle={{ gap: 4 }}>
@@ -202,7 +246,7 @@ export default function Office({
                     gap: 14,
                     backgroundColor:
                       active === name
-                        ? blue
+                        ? "#235bc5"
                         : pressed
                           ? "#254775"
                           : "transparent",
@@ -318,11 +362,19 @@ export default function Office({
                   </T>
                 </View>
               </View>
+              {denied && (
+                <Banner>
+                  This link is outside your current access. Choose a page from
+                  your own menu.
+                </Banner>
+              )}
               {!!error && <Banner>{error}</Banner>}
               {busy && <Loading />}
               <View key={active} style={s.stack}>
                 {active === "Overview" ? (
                   <Overview />
+                ) : active === "My access" ? (
+                  <Access />
                 ) : active === "Students" ? (
                   <Students />
                 ) : active === "Results" ? (

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { db } from "./api";
-import { s, T, Button, muted, Field } from "./ui";
+import { s, T, Button, muted, Field, blue } from "./ui";
 import {
   Grid,
   Select,
@@ -31,14 +31,32 @@ const name = f("name", "Name"),
   ends = f("ends", "End date", "date"),
   expires = f("expires", "Valid through", "date", true);
 export default function Admin({ page }: { page: string }) {
-  const { d, can, form, staff, section } = useOffice();
+  const { d, can, form, staff, section, goto } = useOffice();
   const [from, start] = useState(""),
     [to, end] = useState(""),
     [actor, select] = useState(""),
     [action, filter] = useState("");
   const people = d.staff_memberships
-    .filter((m) => !m.principal && m.user_id !== d.user)
+    .filter((m) => m.active && !m.principal && m.user_id !== d.user)
     .map((m) => ({ id: m.user_id, name: staff(m.user_id) }));
+  const ceiling = new Set(
+    d.roles
+      .filter((r) =>
+        d.user_roles.some(
+          (g) =>
+            g.member === d.user &&
+            g.role_id === r.id &&
+            (!g.expires || g.expires >= d.today),
+        ),
+      )
+      .flatMap((r) => r.ceiling),
+  );
+  const permitted = d.roles.filter(
+    (r) =>
+      d.principal ||
+      (r.name !== "Vice Principal" &&
+        [...r.rights, ...r.ceiling].every((x) => ceiling.has(x))),
+  );
   const member = pick("member", "Staff member", people);
   const group = pick(
     "section_id",
@@ -55,7 +73,19 @@ export default function Admin({ page }: { page: string }) {
       label={label}
       primary={primary}
       icon="plus"
-      onPress={() => form({ title: label, op, fields })}
+      onPress={() =>
+        form({
+          title: label,
+          op,
+          fields,
+          hint:
+            op === "assign"
+              ? "Choose an active staff member and a section. Dates must be within the academic session. Enable entry to allow admissions and marks."
+              : op === "grant"
+                ? "Only staff who accepted an invitation appear here. Class teachers also need an active section under Classes."
+                : undefined,
+        })
+      }
     />
   );
   if (page === "Settings")
@@ -224,6 +254,10 @@ export default function Admin({ page }: { page: string }) {
   if (page === "Classes")
     return (
       <>
+        <T color={muted}>
+          Create a session, class and section in order. One teacher can cover
+          multiple sections. Each section needs its own dated assignment.
+        </T>
         {can("setup") && (
           <View style={s.row}>
             {trigger("Session", "session", [name, starts, ends], true)}
@@ -404,7 +438,8 @@ export default function Admin({ page }: { page: string }) {
               form({
                 title: "Invite staff",
                 op: "invite",
-                fields: [f("email", "School email")],
+                hint: "Enter the staff member’s own sign-in address. After they accept and sign in, return here to grant their role.",
+                fields: [f("email", "Staff email")],
                 button: "Send invitation",
                 submit: async (p) => {
                   const r = await db!.functions.invoke("staff-invite", {
@@ -422,11 +457,43 @@ export default function Admin({ page }: { page: string }) {
         {can("delegate") &&
           trigger("Grant role", "grant", [
             member,
-            pick("role_id", "Role", d.roles),
+            pick("role_id", "Role", permitted),
             expires,
           ])}
         {d.principal && (
           <Button label="New role" icon="plus" onPress={() => roleForm()} />
+        )}
+      </View>
+      <View
+        style={[
+          s.panel,
+          { backgroundColor: "#edf4ff", borderColor: "#cedffc", gap: 8 },
+        ]}
+      >
+        <T bold size={16} color={blue}>
+          Staff access
+        </T>
+        <T>
+          1. Invite a colleague. They must open the link, set a password and
+          sign in before you can assign access.
+        </T>
+        {can("delegate") && (
+          <T>
+            2. Grant a role to the accepted member.{" "}
+            {d.principal
+              ? "Choose Vice Principal for school administration."
+              : "Choose Class Teacher for teaching staff or Finance Head for finance administration."}
+          </T>
+        )}
+        {can("assign") && (
+          <View style={s.spread}>
+            <T>3. Assign teachers to a section and enable entry.</T>
+            <Button
+              label="Open classes"
+              icon="arrow-right"
+              onPress={() => goto("Classes")}
+            />
+          </View>
         )}
       </View>
       <Grid

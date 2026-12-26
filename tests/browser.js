@@ -28,7 +28,7 @@ async function start(t) {
         output,
         "." +
           new URL(req.url, "http://localhost").pathname.replace(
-            /^\/$/,
+            /^\/(?:[a-z-]+\/[a-z-]+)?$/,
             "/index.html",
           ),
       );
@@ -145,7 +145,7 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
     await button("School setup and roles guide").waitFor();
     await screenshot("login");
     await button("Sign in").click();
-    await see("Enter your school email address.");
+    await see("Enter your staff email address.");
     await login(fx.owner);
     await see("Net collections");
     await screenshot("overview");
@@ -256,6 +256,227 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
       "Visible content",
       (await page.locator("body").innerText()).slice(0, 650),
     );
+    throw e;
+  }
+});
+
+test("Delegation from Principal to VP and section teacher", async (t) => {
+  const origin = await start(t),
+    fx = await schoolFixture(t, 55143);
+  const { owner, vp, one, two, head, team } = fx;
+  const browser = await chromium.launch({
+    executablePath:
+      process.env.CHROME_BIN ||
+      (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
+  });
+  t.after(() => browser.close());
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 990 },
+  });
+  await intercept(context, [owner, vp, one, two, head, team]);
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const button = (n) =>
+    page.getByRole("button", { name: n, exact: true }).first();
+  const click = (n) => button(n).click();
+  const fill = (name, val) => page.getByLabel(name, { exact: true }).fill(val);
+  const see = (n) => page.getByText(n, { exact: true }).first().waitFor();
+  const shot = async (name) => {
+    if (!captureDir) return;
+    await mkdir(captureDir, { recursive: true });
+    await page.waitForTimeout(320);
+    await page.screenshot({ path: resolve(captureDir, name + ".png") });
+  };
+  const login = async (user) => {
+    await page.goto(origin);
+    await fill("Email address", user.email);
+    await fill("Password", randomUUID());
+    await click("Sign in");
+    await see("Overview");
+  };
+  const logout = async () => {
+    await click("Sign out");
+    await see("Welcome back");
+  };
+  const choose = async (label, value) => {
+    await click(label + " Select");
+    await page.getByRole("button", { name: value, exact: true }).last().click();
+  };
+  const save = async () => {
+    await click("Save changes");
+    await button("Save changes").waitFor({ state: "hidden" });
+  };
+  const grant = async (who, role, n) => {
+    await click("Grant role");
+    await choose("Staff member", who.email);
+    await choose("Role", role);
+    await shot(n);
+    await save();
+  };
+  const year = (await owner.snap()).today.slice(0, 4);
+  const dates = async () => {
+    await fill("Start date", year + "-01-01");
+    await fill("End date", year + "-12-31");
+  };
+  const assign = async (who, section, n) => {
+    await click("Assign teacher");
+    await choose("Staff member", who.email);
+    await choose("Section", "Grade 10 – " + section + " · " + year);
+    await dates();
+    await page.getByRole("checkbox").click();
+    await shot(n);
+    await save();
+  };
+  try {
+    await login(owner);
+    await shot("01");
+    await click("Manage staff");
+    await see("Invite staff");
+    await shot("02");
+    await click("Invite staff");
+    await fill("Staff email", vp.email);
+    await shot("03");
+    await click("Cancel");
+    // Exercise acceptance through the real SQL without sending mail.
+    await owner.ok("invite", { email: vp.email });
+    await vp.ok("me");
+    await click("Refresh");
+    await see(vp.email);
+    await grant(vp, "Vice Principal", "04");
+    await logout();
+    await login(vp);
+    await see("Staff & academic coordination");
+    await shot("05");
+    assert.equal(await button("Settings").count(), 0);
+    await click("Manage staff");
+    await click("Invite staff");
+    await fill("Staff email", one.email);
+    await shot("06");
+    await click("Cancel");
+    for (const user of [one, two]) {
+      await vp.ok("invite", { email: user.email });
+      await user.ok("me");
+    }
+    await click("Refresh");
+    await see(one.email);
+    await grant(one, "Class Teacher", "07");
+    await grant(two, "Class Teacher", "07b");
+    await click("Open classes");
+    await click("Session");
+    await fill("Name", year);
+    await dates();
+    await shot("08");
+    await save();
+    await click("Class");
+    await fill("Name", "Grade 10");
+    await shot("09");
+    await save();
+    for (const name of ["A", "B"]) {
+      await click("Section");
+      await choose("Session", year);
+      await choose("Class", "Grade 10");
+      await fill("Name", name);
+      await shot("10" + name);
+      await save();
+    }
+    await assign(one, "A", "11");
+    await assign(two, "B", "12");
+    await see("Teacher assignments · 2");
+    await page
+      .getByText("Enabled", { exact: true })
+      .last()
+      .scrollIntoViewIfNeeded();
+    await shot("13");
+    await click("Overview");
+    await see("Section coverage");
+    await shot("13b");
+    await logout();
+    await login(one);
+    await see("Assigned sections");
+    await shot("14");
+    await click("My access");
+    await see("My sections");
+    await shot("15");
+    await click("View roster");
+    await see("New admission");
+    await shot("16");
+    await click("New admission");
+    for (const [k, v] of Object.entries({
+      "Admission number": "A900",
+      "Roll number": "01",
+      "Full name": "Mira Kapoor",
+      Phone: "0000000000",
+      Guardian: "Asha Kapoor",
+      "Guardian phone": "0000000000",
+    }))
+      await fill(k, v);
+    await shot("17");
+    await click("Preview admission");
+    await see("1 valid · 0 errors · 1 total");
+    await shot("18");
+    await click("Confirm valid rows");
+    await see("Confirm");
+    await shot("19");
+    await click("Confirm");
+    await see("Mira Kapoor");
+    await shot("20");
+    await click("Import Excel");
+    await see("Choose workbook");
+    await shot("21");
+    await click("Cancel");
+    assert.equal((await two.snap()).students.length, 0);
+    assert.equal((await owner.snap()).students.length, 1);
+    assert.equal(await button("Staff").count(), 0);
+    assert.ok(
+      (
+        await one.call("grant", {
+          member: two.id,
+          role_id: (await owner.snap()).roles.find(
+            (r) => r.name === "Vice Principal",
+          ).id,
+        })
+      ).error,
+    );
+    await page.goto(origin + "/principal/settings");
+    await see("Overview");
+    assert.equal(await button("Edit school settings").count(), 0);
+    await logout();
+    await login(owner);
+    await click("Students");
+    await see("Mira Kapoor");
+    await shot("22");
+    await logout();
+    for (const user of [head, team]) {
+      await vp.ok("invite", { email: user.email });
+      await user.ok("me");
+    }
+    await login(vp);
+    await click("Staff");
+    await grant(head, "Finance Head", "23");
+    await logout();
+    await login(head);
+    await click("Teams");
+    await click("New department");
+    await fill("Name", "Grade 10 A fees");
+    await choose("Branch", "Fees");
+    await choose("Section for fee teams (optional)", "Grade 10 – A · " + year);
+    await shot("24");
+    await save();
+    await click("Add member");
+    await choose("Staff member", team.email);
+    await choose("Team", "Grade 10 A fees");
+    await shot("25");
+    await save();
+    await logout();
+    await login(team);
+    await click("Student fees");
+    await see("Mira Kapoor");
+    assert.equal(await button("Payroll").count(), 0);
+    assert.equal(await button("Teams").count(), 0);
+    await shot("26");
+  } catch (e) {
+    console.error((await page.locator("body").innerText()).slice(-750));
+    await shot("error");
     throw e;
   }
 });

@@ -2,7 +2,7 @@
 
 A staff-only school ERP for web, Android and iOS. One Expo Router app uses Supabase Auth, PostgreSQL, private Storage and Edge Functions. The signed-in workspace adapts to school membership, effective roles, teacher assignments and finance teams. The connected app uses invitation-only access.
 
-**Start on web** · [Registration, roles, daily operations and security](WEB_GUIDE.md). Run `npm ci` with Node 24 and then `npm run practice` to try nine fictional staff accounts or set up an empty training school at [the local practice page](http://127.0.0.1:4173/practice/). The isolated practice build needs no credentials and resets on reload.
+**Start on web** · [Connected school setup, roles and daily operations](WEB_GUIDE.md). Use Node 24, `npm ci`, the Supabase configuration below and `npm run web`. Each staff member signs in individually. No account picker is part of the connected app.
 
 [Requirements checklist](PLAN.md) · [Verification and outstanding checks](PROGRESS.md) · [Workflows](WORKFLOWS.md) · [Database and release guide](supabase/README.md)
 
@@ -26,7 +26,6 @@ Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation li
 
 ## Verification
 
-- With `npm run practice` running, use `npm run test:practice` from a second terminal with Playwright Chromium available. The test checks each account, changes roles and grants VP access in a fresh practice school. The harness builds under ignored `.practice/` with PGlite, test identities and the shared SQL migrations. Keep it separate from any published export.
 
 - `npm test` creates a temporary PostgreSQL 17 cluster using port 55132 and replays migrations. Run as a non-root user. It tests scoped transactions, RLS, competing payments, restoration and business calculations without a hosted account.
 - `npm run typecheck` and `npm run lint` check the Expo application and test sources. Edge functions use Deno and are deployed separately.
@@ -38,3 +37,7 @@ Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation li
 ## Distribution
 
 The EAS profiles in eas.json are unsigned configuration. Confirm the proposed bundle identifier, team ownership and signing profiles before a build. Supply only the public Expo variables for the intended environment. Use `eas build --profile preview --platform android` and the corresponding ios command on an authorized account. For web, deploy the web export behind HTTPS with a fallback to index.html and allow the exact origin in Auth. No build publication or store submission is performed by this repository.
+
+## Hosting role routes
+
+Serve index.html as the fallback for app paths such as /vice-principal/classes and /teacher/students. Preserve real assets. The signed-in school snapshot determines the available pages, and PostgreSQL checks operations independently. Opening a link cannot assign a role.

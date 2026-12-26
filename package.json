@@ -12,10 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint app src tests",
     "test:login-dev": "node tests/dev/login.mjs",
-    "journey": "node tests/browser.js",
-    "practice": "node tests/practice/build.mjs && node tests/practice/serve.mjs",
-    "build:practice": "node tests/practice/build.mjs",
-    "test:practice": "node tests/practice/check.mjs"
+    "journey": "node tests/browser.js"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "0.4.3",

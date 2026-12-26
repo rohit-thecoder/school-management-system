@@ -67,7 +67,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
     wait(true);
     try {
       if (!reset && !/^\S+@\S+\.\S+$/.test(email.trim()))
-        throw Error("Enter your school email address.");
+        throw Error("Enter your staff email address.");
       if (!forgot && pw.length < (reset ? 10 : 1))
         throw Error(
           reset ? "Use at least 10 characters." : "Enter your password.",
@@ -179,7 +179,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   {reset
                     ? "Use at least 10 characters for your new password."
                     : forgot
-                      ? "We’ll send a recovery link to your school email."
+                      ? "We’ll send a recovery link to your staff email."
                       : "Sign in to your school workspace."}
                 </T>
               </View>
@@ -190,7 +190,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   value={email}
                   change={setEmail}
                   email
-                  placeholder="you@school.edu"
+                  placeholder="name@example.com"
                 />
               )}
               {!forgot && (
@@ -347,7 +347,7 @@ export default function Home() {
     return (
       <Office
         school={school}
-        key={school.id}
+        key={school.id + session.user.id}
         switchSchool={
           (schools?.length ?? 0) > 1 ? () => select(undefined) : undefined
         }

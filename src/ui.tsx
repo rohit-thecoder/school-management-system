@@ -10,11 +10,11 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-export const navy = "#13284b",
-  blue = "#215de3",
+export const navy = "#132844",
+  blue = "#2054cc",
   muted = "#516483",
   line = "#dce4f0",
-  paper = "#f3f6fb",
+  paper = "#f2f5f9",
   mint = "#087862",
   red = "#ac3443";
 export type Icon = ComponentProps<typeof Feather>["name"];
@@ -63,9 +63,9 @@ export const s = StyleSheet.create({
     flexWrap: "wrap",
   },
   panel: {
-    padding: 20,
+    padding: 18,
     backgroundColor: "white",
-    borderRadius: 18,
+    borderRadius: 14,
     borderColor: "#e0e7f1",
     borderWidth: 1,
     gap: 16,
@@ -83,7 +83,7 @@ export const s = StyleSheet.create({
   },
   caption: { letterSpacing: 1.4, textTransform: "uppercase", fontSize: 11 },
   grow: { flexGrow: 1, flexBasis: 200 },
-  stack: { gap: 18 },
+  stack: { gap: 16 },
   center: { alignItems: "center", justifyContent: "center" },
 });
 export function Button({
