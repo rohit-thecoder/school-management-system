@@ -50,3 +50,9 @@ The application uses public.office_request with operation names rather than one 
 
 - [x] M1, M5 and M6. Guard empty error and category values so they cannot become raw children of React Native views. Use Supabase Auth's built-in session coordination and Expo's recommended TypeScript version. No database changes.
 - Check login and recovery in development via `npm run test:login-dev`. The production web export alone omits the React Native Web text-child diagnostic.
+
+## Web training and handoff
+
+- [x] M1–M5. Use the same Office screens and SQL migrations for an isolated, resettable training school. Verify nine synthetic accounts, two section rosters, branch isolation in navigation, work plan submission and a VP grant on a newly named school.
+- [x] M1 and M6. Link the web guide from login and the school chooser. Document connected registration, permissions, database boundaries, staff offboarding and web acceptance.
+- [ ] M6. Verify real email delivery, recovery and private files with an authorized development Principal. Keep store deployment deferred until after web review.

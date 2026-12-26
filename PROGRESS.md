@@ -39,3 +39,9 @@ The Expo starter has been replaced with a connected staff application. Four migr
 - A fresh Metro session passed the new Chromium test for initial sign-in, blank email validation, opening recovery and returning to the login form. The only web console entry was the React DevTools information message. No account or email was used.
 - Expo dependency check, strict typecheck, lint and all 9 unit and database tests passed. No hosted configuration or schema change.
 - Expo exports for web, Android and iOS passed. The rebuilt web app passed the desktop and phone-width Chromium journey with synthetic accounts.
+
+## Web-first walkthrough
+
+- Added the [web handbook](WEB_GUIDE.md) and a login help link. The separate practice build runs Office against in-memory PGlite with synthetic identities. It uses the migration files and shared test fixtures. Switching users retains work in the tab. Reloading clears it. Invitations and private file delivery are disabled in practice.
+- Chromium passed both practice entry paths on the loopback test server and the personal preview server. All nine accounts, scoped navigation, 13 and 2 student rosters, work plan handoff, a VP grant on a new school and narrow-screen navigation passed. The connected app's separate synthetic browser journey passed, along with typecheck, lint, 9 automated tests and Expo exports.
+- Read-only development check found no Auth users, schools or memberships. Both Edge Functions are active and both Storage buckets are private. Email confirmation is required and anonymous login is off. Public signup still needs to be turned off in Auth settings. No hosted school or account was created. The hosted and hardware release checks above remain open. Store deployment is deferred during web review.

@@ -39,6 +39,20 @@ import Campus from "../src/Campus";
 import Office from "../src/Office";
 
 const web = Platform.OS === "web";
+function WebGuide() {
+  if (!web) return null;
+  return (
+    <Button
+      icon="book-open"
+      label="School setup and roles guide"
+      onPress={() =>
+        void Linking.openURL(
+          "https://github.com/rohit-thecoder/school-management-system/blob/main/WEB_GUIDE.md",
+        )
+      }
+    />
+  );
+}
 function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
   const small = compact(),
     [email, setEmail] = useState(""),
@@ -258,6 +272,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   </T>
                 </View>
               )}
+              {!forgot && !reset && <WebGuide />}
             </View>
           </View>
         </ScrollView>
@@ -368,6 +383,7 @@ export default function Home() {
         <Button key={o.id} label={o.name} onPress={() => select(o)} primary />
       ))}
       <Button label="Retry" onPress={refresh} />
+      <WebGuide />
       <Button
         label="Sign out"
         onPress={() => db?.auth.signOut({ scope: "local" })}
