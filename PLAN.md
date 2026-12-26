@@ -45,3 +45,8 @@ M4–M5 screens in src/Finance.tsx and src/Overview.tsx use the reconciliation f
 | Expo and EAS | W1–W14 | Chromium journey across desktop and 390px screens. Native Maestro flow in .maestro/staff.yaml is pending hardware |
 
 The application uses public.office_request with operation names rather than one HTTP endpoint per table. Auth uses me, invite and cancelInvite. Management uses role, grant, revoke, access, plan, review, session, class, section, assign, entry and unassign. Admissions use preview, register, edit, archive, restore and promote. Files use stage, finish and the document-access function. Academics use exam, subject and marks. Finance uses department, join, leave, structure, charge, payment, reverse, employee, operation, payroll, approve, return, resubmit, disburse and reverseExpense. Reporting, rankings and audit use snapshot, with a separate export permission check.
+
+### Login diagnostics follow-up
+
+- [x] M1, M5 and M6. Guard empty error and category values so they cannot become raw children of React Native views. Use Supabase Auth's built-in session coordination and Expo's recommended TypeScript version. No database changes.
+- Check login and recovery in development via `npm run test:login-dev`. The production web export alone omits the React Native Web text-child diagnostic.

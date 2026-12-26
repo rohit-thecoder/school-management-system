@@ -28,6 +28,7 @@ Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation li
 - `npm run typecheck` and `npm run lint` check the Expo application and test sources. Edge functions use Deno and are deployed separately.
 - `npx expo export --platform all` builds dist for all three targets. Keep the build directory out of Git.
 - `npm run journey` runs the exported web app in Chromium at desktop and mobile widths using isolated PostgreSQL on 55133. It intercepts Auth and RPC traffic, with actual SQL operations executed locally. Set CHROME_BIN to a Chromium executable if needed. SCHOOL_CAPTURE_DIR optionally saves synthetic screenshots.
+- For development-only login diagnostics, run `npm run web -- --localhost --port 8090` and then `npm run test:login-dev` in a second terminal. The test opens the sign-in and recovery forms without sending an email.
 - For native acceptance, install a development or preview build on a device or simulator. Run `maestro test .maestro/staff.yaml` with STAFF_EMAIL and STAFF_PASSWORD supplied privately for a disposable teacher with entry access. Verify recovery links, safe areas, keyboards, private files, sharing and printing on both platforms. Do not use a production account.
 
 ## Distribution

@@ -541,7 +541,7 @@ function FinanceReport({ available }: { available: Branch[] }) {
       <Panel
         title={"Breakdown · " + label(scope)}
         action={
-          (point || category) && (
+          (point || !!category) && (
             <Button label="Clear filters" onPress={clear} />
           )
         }

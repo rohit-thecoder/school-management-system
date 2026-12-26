@@ -31,3 +31,11 @@ The Expo starter has been replaced with a connected staff application. Four migr
 - M1–M3 UI implemented in Office, Admin, Students and Results. Section authorization, admission preview/correction, file staging, dated marks and historical views use the same RPC. Excel 500-row literal-text round trip passed. App journey, hosted email flow and hardware checks pending.
 - M4–M5 screens implemented for team access, fee rules, receipts and corrections, costs and disbursement, reporting, drill-down, PDF and Excel. Financial analytics tests cover leap-year and previous periods, reversals, category sums and current balances.
 - M6 first pass. Three Expo exports and 9 automated tests passed. Chromium desktop and phone-size journey passed using disposable PostgreSQL with synthetic HTTP Auth. Hosted Auth settings show email verification on, anonymous access off and the public signup toggle on. Migration 20261225141937 defers the invite condition until after GoTrue writes invited_at. Anonymous RPC and invitation HTTP probes returned 401. The complete Docker stack failed to unpack the Postgres image due to disk space. No real invitation sent.
+
+## Login diagnostics follow-up
+
+- Reproduced the React Native Web empty text error at app/index.tsx line 147 in development. The error guard passed an empty string to View when the client was configured. Updated this guard and the corresponding dashboard filter condition to avoid raw text children.
+- Removed the deprecated processLock option from src/api.ts. Session storage and automatic refresh remain enabled. Updated TypeScript from 5.9.3 to Expo's recommended ~6.0.3 and synchronized the npm lockfile.
+- A fresh Metro session passed the new Chromium test for initial sign-in, blank email validation, opening recovery and returning to the login form. The only web console entry was the React DevTools information message. No account or email was used.
+- Expo dependency check, strict typecheck, lint and all 9 unit and database tests passed. No hosted configuration or schema change.
+- Expo exports for web, Android and iOS passed. The rebuilt web app passed the desktop and phone-width Chromium journey with synthetic accounts.

@@ -205,7 +205,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   </T>
                 </Pressable>
               )}
-              {(!db || error) && (
+              {(!db || !!error) && (
                 <Banner>
                   {error ||
                     "Add the Supabase URL and publishable key to .env.local."}

@@ -1,7 +1,7 @@
 import "react-native-url-polyfill/auto";
 import { AppState, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { createClient, processLock } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import type { Database, Json, Tables } from "./database.types";
 export type School = Tables<"schools">;
 export type Snapshot = {
@@ -83,7 +83,6 @@ export const db =
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: web,
-          lock: processLock,
         },
       })
     : null;
