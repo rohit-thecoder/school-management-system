@@ -35,6 +35,7 @@ import {
   Banner,
   navy,
 } from "../src/ui";
+import SchoolSetup from "../src/SchoolSetup";
 import Campus from "../src/Campus";
 import Office from "../src/Office";
 
@@ -44,7 +45,7 @@ function WebGuide() {
   return (
     <Button
       icon="book-open"
-      label="School setup and roles guide"
+      label="Read staff handbook"
       onPress={() =>
         void Linking.openURL(
           "https://github.com/rohit-thecoder/school-management-system/blob/main/WEB_GUIDE.md",
@@ -54,6 +55,7 @@ function WebGuide() {
   );
 }
 function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
+  const [setup, openSetup] = useState(false);
   const small = compact(),
     [email, setEmail] = useState(""),
     [pw, setPw] = useState(""),
@@ -91,6 +93,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
       wait(false);
     }
   }
+  if (setup && !reset) return <SchoolSetup back={() => openSetup(false)} />;
   const logo = (
     <View
       style={[
@@ -272,7 +275,17 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   </T>
                 </View>
               )}
-              {!forgot && !reset && <WebGuide />}
+              {!forgot && !reset && (
+                <View style={{ gap: 10 }}>
+                  <T bold>First time here?</T>
+                  <Button
+                    label="Set up school"
+                    icon="home"
+                    onPress={() => openSetup(true)}
+                  />
+                  <WebGuide />
+                </View>
+              )}
             </View>
           </View>
         </ScrollView>

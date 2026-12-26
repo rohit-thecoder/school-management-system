@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import EmbeddedPostgres from "embedded-postgres";
 
 // No external connection is accepted. Every test owns a fresh temporary instance.
-export async function schoolFixture(t, port = 55132) {
+export async function schoolFixture(t, port = 55132, empty = false) {
   const db = new EmbeddedPostgres({
     databaseDir: await mkdtemp(tmpdir() + "/office-"),
     port,
@@ -85,8 +85,8 @@ export async function schoolFixture(t, port = 55132) {
         [o.id, o.email],
       )
     ).rows[0].id;
-  const s = await bootstrap(owner),
-    foreign = await bootstrap(other);
+  const s = empty ? randomUUID() : await bootstrap(owner),
+    foreign = empty ? randomUUID() : await bootstrap(other);
   return {
     clients,
     admin,

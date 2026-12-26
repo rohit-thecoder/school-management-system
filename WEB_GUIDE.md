@@ -44,32 +44,22 @@ Open [school-management-system-dev](https://supabase.com/dashboard/project/rwrcu
 2. In [URL Configuration](https://supabase.com/dashboard/project/rwrcucfisfvdmiyssghu/auth/url-configuration), set the Site URL and allow the exact web redirect origin. For a single-computer test use `http://localhost:3000` and open the email on that same computer. Other people need a reachable HTTPS website. A private Cloud preview may require the owner's login. Avoid broad wildcards.
 3. Check any server-side `SCHOOL_APP_URL` override for staff invitations. When absent, the Auth Site URL is used. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before inviting ordinary staff. The default sender can restrict delivery to project team addresses. Test invitation and recovery delivery separately.
 
-### C. Invite and verify the first Principal
+### C. Create the first school on localhost
 
-1. Verify the school owner and their email through a trusted channel. In [Authentication → Users](https://supabase.com/dashboard/project/rwrcucfisfvdmiyssghu/auth/users), choose **Add user → Send invitation**. Use the verified email. Direct account creation can fail because the database requires an invitation.
-2. The owner opens the email on the right device and uses **Set your password → Save password**. The app requires at least 10 characters. Use a unique password. **No active school access** is expected before the next step.
-3. In the Users dashboard verify the confirmed address and copy its user UUID privately. In the [SQL Editor](https://supabase.com/dashboard/project/rwrcucfisfvdmiyssghu/sql/new), a trusted project administrator can check the exact match with this read-only query. Replace both placeholders. Escape any apostrophe inside SQL text by doubling it.
-
-```sql
-select u.id, u.email, u.email_confirmed_at, u.invited_at,
-       exists (select 1 from public.staff_memberships m
-               where m.user_id = u.id) as already_a_member
-from auth.users u
-where u.id = '<verified-user-uuid>'::uuid
-  and lower(u.email) = lower('<verified-email>');
-```
-
-4. Continue only if there is exactly one matching invited and confirmed identity, the owner has been verified and `already_a_member` is false. If the person already has a school membership, investigate it first. The current bootstrap requires a new owner identity. Run this separately **once**, after replacing all three values privately.
+1. As project administrator, verify the school name and the intended Principal’s email privately. Check the redirect and mail settings in B before sending. For testing on the same machine use http://localhost:3000 as the Auth Site URL and open the invite on that computer. For a remote Principal use the deployed HTTPS URL.
+2. At **Welcome back**, choose **Set up school**. **Read staff handbook** is the separate documentation link. Enter the school name and Principal email. The project administrator does not automatically receive Principal access.
+3. Choose **Open Supabase SQL Editor** and run this single query as the project administrator.
 
 ```sql
-select office.bootstrap(
-  '<verified-user-uuid>'::uuid,
-  '<verified-email>',
-  '<approved-school-name>'
-) as school_id;
+select office.issue_setup_code();
 ```
 
-5. Keep the returned school ID private. The transaction creates the school, active Principal membership, three starter roles and an audit event. Choose **Retry** in the app, or sign in again. Confirm the school name, Principal access and **Activity** entry. Follow section 2. Do not rerun bootstrap to fix a login problem.
+4. Paste the result into **One-time setup code** within 15 minutes. Keep it private. Check the address and choose **Send Principal invitation**. The code is single-use. Generating a new code invalidates the previous code and cancels any pending first-school activation.
+5. The Principal opens the invitation, sets a password and enters the school. For an existing confirmed invited identity, sign in directly. Only this designated, verified account can activate the school during the seven-day setup window. The email link can expire sooner. If the school already exists, setup is closed.
+6. After activation, follow section 2 to invite the Vice Principal and assign staff. Do not use first-school setup to add another employee.
+7. If email delivery fails, inspect Auth users, logs, sender settings and the Site URL first. A trusted project administrator may invite the same address in Supabase Auth while the pending activation remains valid. Confirm the intended recipient before resending.
+
+For self-hosted development, apply all repository migrations and deploy the school-setup Edge Function with in-function authorization. It runs before login and validates a one-time code through a service-only database operation. Keep privileged keys out of Expo. The original console bootstrap remains a restricted alternative for trusted administrators. Do not use both paths for the same school.
 
 ## 4. Assign and remove access
 

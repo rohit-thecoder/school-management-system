@@ -10,7 +10,7 @@ A staff-only school ERP for web, Android and iOS. One Expo Router app uses Supab
 
 Use Node 24 and npm. Run `npm ci` in the repository root. Copy `.env.example` to the ignored `.env.local` for a new checkout. Supply the URL and matching **publishable** key of the selected development project. The template URL points at school-management-system-dev. For a local stack replace both values with the local pair. Never include a service role key, access token or database password in Expo or Git.
 
-Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation link to set the initial password. A blank project needs the verified Principal bootstrap in the [database guide](supabase/README.md). For private testing, that guide also covers creating a disposable local school.
+Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation link to set the initial password. For a blank project use **Set up school** on the login screen. See [first-school activation](WEB_GUIDE.md#c-create-the-first-school-on-localhost) for the administrator code and verified Principal email. For private testing, that guide also covers creating a disposable local school.
 
 ## First school session
 

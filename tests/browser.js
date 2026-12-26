@@ -142,7 +142,13 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
   try {
     await page.goto(origin);
     await see("Welcome back");
-    await button("School setup and roles guide").waitFor();
+    await button("Read staff handbook").waitFor();
+    await button("Set up school").click();
+    await see("Principal email");
+    await screenshot("setup");
+    await button("Send Principal invitation").click();
+    await see("Enter a school name of up to 180 characters.");
+    await button("Back to sign in").click();
     await screenshot("login");
     await button("Sign in").click();
     await see("Enter your staff email address.");

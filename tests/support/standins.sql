@@ -1,3 +1,4 @@
+create role service_role;
 create role anon;create role authenticated;create schema auth; create schema storage;
  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,invited_at timestamptz);
  create table auth.sessions(id uuid,user_id uuid,not_after timestamptz);
