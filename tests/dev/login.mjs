@@ -25,9 +25,10 @@ test("login and recovery render without React Native or Auth diagnostics", async
   await page.goto("http://127.0.0.1:8090", { timeout: 300000 });
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
+  await click("Open staff portal");
   await page.getByText("Welcome back").waitFor({ timeout: 180000 });
   await click("Sign in");
-  await page.getByText("Enter your school email address.").waitFor();
+  await page.getByText("Enter your staff email address.").waitFor();
   await click("Forgot password?");
   await page.getByText("Reset password", { exact: true }).waitFor();
   await click("Back to sign in");

@@ -1,4 +1,5 @@
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { Brand } from "./Landing";
+import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import Access from "./Access";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -13,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
 import {
   db,
+  appEnv,
   request,
   message,
   type School,
@@ -37,11 +39,32 @@ import Results from "./Results";
 import Finance from "./Finance";
 import Overview from "./Overview";
 
+const help: Record<string, string> = {
+  Students:
+    "Select a section to review enrollments, documents and academic history.",
+  Results:
+    "Review subject scores, missing marks and rankings for comparable exams.",
+  Classes:
+    "Manage academic sessions, class sections and dated teaching assignments.",
+  Staff: "An invitation lets someone join. Assign a role after they sign in.",
+  "My access": "Check the permissions in effect today. Refresh after a change.",
+  "Work plans": "Track staff requests, feedback and follow-up actions.",
+  Teams: "Define finance departments and choose which staff can use each one.",
+  "Student fees":
+    "Review balances, record offline payments and look up receipts.",
+  Operations: "Track purchases, bills and disbursements by department.",
+  Payroll: "Review employee costs, pay periods and payment decisions.",
+  Activity: "Filter recorded actions by date, staff member or event.",
+  Settings:
+    "Set school-wide rules for reporting, comparisons and expense approvals.",
+};
 export default function Office({
   school,
   switchSchool,
+  verifyFactor,
 }: {
   school: School;
+  verifyFactor: () => void;
   switchSchool?: () => void;
 }) {
   const small = compact(),
@@ -76,6 +99,7 @@ export default function Office({
       }
     } catch (e) {
       if (ticket === serial.current) {
+        if (message(e) === "MFA_REQUIRED") verifyFactor();
         set(undefined);
         fail(message(e));
         form(undefined);
@@ -120,7 +144,7 @@ export default function Office({
     task(async () => {
       const { error } = await db!.auth.signOut({ scope: "local" });
       if (error) throw error;
-      router.replace("/");
+      router.replace("/login");
     });
   if (!d)
     return (
@@ -177,6 +201,15 @@ export default function Office({
     ["Activity", "activity", can("review")],
     ["Settings", "settings", can("settings")],
   ];
+  if (!params.role && !switchSchool)
+    return (
+      <Redirect
+        href={{
+          pathname: "/[role]/[module]",
+          params: { role: area, module: "overview" },
+        }}
+      />
+    );
   const allowed =
     params.role === area &&
     menu.find(([name, , show]) => show && slug(name) === params.module);
@@ -206,24 +239,28 @@ export default function Office({
   const side = (
     <View
       style={{
-        backgroundColor: "#0c203b",
-        width: small ? "100%" : 248,
+        backgroundColor: "#0e203c",
+        width: small ? "100%" : 246,
         flex: small ? 1 : undefined,
         padding: 16,
         gap: 12,
       }}
     >
-      <View style={[s.row, { padding: 9, marginVertical: 8 }]}>
-        <Feather name="book-open" size={25} color="#81b5ff" />
-        <T bold color="white" size={19}>
-          School Office
-        </T>
+      <View style={{ padding: 8, paddingBottom: 14 }}>
+        <Brand light />
       </View>
-      <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 4 }}>
-        <T color="#96b2d3" bold size={11} style={{ letterSpacing: 1.5 }}>
-          WORKSPACE
+      <View
+        style={{
+          padding: 14,
+          gap: 4,
+          borderRadius: 14,
+          backgroundColor: "#203553",
+        }}
+      >
+        <T color="#aec7f8" size={11} bold style={{ letterSpacing: 1.4 }}>
+          {appEnv === "production" ? "WORKSPACE" : "DEVELOPMENT"}
         </T>
-        <T color="#ffffff" size={16} bold>
+        <T color="white" bold size={15}>
           {role}
         </T>
       </View>
@@ -240,13 +277,13 @@ export default function Office({
                 style={({ pressed }) => [
                   s.row,
                   {
-                    minHeight: 46,
+                    minHeight: 44,
                     paddingHorizontal: 14,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     gap: 14,
                     backgroundColor:
                       active === name
-                        ? "#235bc5"
+                        ? "#305fe3"
                         : pressed
                           ? "#254775"
                           : "transparent",
@@ -351,16 +388,23 @@ export default function Office({
                 paddingBottom: 85,
               }}
             >
-              <View style={s.spread}>
-                <T bold size={small ? 26 : 31} style={{ letterSpacing: -1 }}>
-                  {active}
-                </T>
-                <View style={s.row}>
-                  <Feather name="calendar" color={muted} size={16} />
-                  <T size={13} color={muted}>
-                    {d.today}
+              <View style={{ gap: 4 }}>
+                <View style={s.spread}>
+                  <T bold size={small ? 26 : 31} style={{ letterSpacing: -1 }}>
+                    {active}
                   </T>
+                  <View style={s.row}>
+                    <Feather name="calendar" color={muted} size={16} />
+                    <T size={13} color={muted}>
+                      {d.today}
+                    </T>
+                  </View>
                 </View>
+                {!!help[active] && (
+                  <T size={14} color={muted}>
+                    {help[active]}
+                  </T>
+                )}
               </View>
               {denied && (
                 <Banner>

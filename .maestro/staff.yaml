@@ -2,6 +2,7 @@ appId: com.infinetic.schooloffice
 ---
 - launchApp:
     clearState: true
+- tapOn: Open staff portal
 - assertVisible: Welcome back
 - tapOn: Email address
 - inputText: ${STAFF_EMAIL}

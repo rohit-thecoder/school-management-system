@@ -37,6 +37,9 @@
     },
     "document-access": {
       "verify_jwt": false
+    },
+    "school-setup": {
+      "verify_jwt": false
     }
   },
   "edge_runtime": {

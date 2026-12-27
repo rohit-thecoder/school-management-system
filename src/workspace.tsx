@@ -482,7 +482,7 @@ export function Grid({
             style={[
               s.row,
               {
-                backgroundColor: "#f4f7fc",
+                backgroundColor: "#eef3fb",
                 borderRadius: 9,
                 paddingHorizontal: 10,
                 paddingRight: open && !small ? 38 : 10,
@@ -499,8 +499,12 @@ export function Grid({
               onPress={() => open?.(i)}
               style={({ pressed }) => [
                 {
-                  backgroundColor: pressed ? "#edf5ff" : "white",
-                  paddingVertical: 14,
+                  backgroundColor: pressed
+                    ? "#edf5ff"
+                    : i % 2
+                      ? "#f8faff"
+                      : "white",
+                  paddingVertical: 16,
                   paddingHorizontal: 10,
                   borderBottomWidth: 1,
                   borderColor: "#e5ecf5",

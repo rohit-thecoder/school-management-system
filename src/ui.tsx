@@ -10,11 +10,11 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-export const navy = "#132844",
-  blue = "#2054cc",
-  muted = "#516483",
+export const navy = "#102547",
+  blue = "#2556d8",
+  muted = "#50637f",
   line = "#dce4f0",
-  paper = "#f2f5f9",
+  paper = "#f4f7fc",
   mint = "#087862",
   red = "#ac3443";
 export type Icon = ComponentProps<typeof Feather>["name"];
@@ -65,7 +65,8 @@ export const s = StyleSheet.create({
   panel: {
     padding: 18,
     backgroundColor: "white",
-    borderRadius: 14,
+    borderRadius: 18,
+    boxShadow: "0px 3px 9px rgba(21,48,89,0.035)",
     borderColor: "#e0e7f1",
     borderWidth: 1,
     gap: 16,
@@ -103,11 +104,14 @@ export function Button({
   disabled?: boolean;
   style?: ViewStyle;
 }) {
+  const [hover, highlight] = useState(false);
   const color = primary ? "white" : danger ? red : blue;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      onHoverIn={() => highlight(true)}
+      onHoverOut={() => highlight(false)}
       disabled={disabled}
       accessibilityState={{ disabled }}
       onPress={onPress}
@@ -120,8 +124,14 @@ export function Button({
           paddingVertical: 9,
           borderRadius: 10,
           borderWidth: 1,
-          borderColor: primary ? blue : line,
-          backgroundColor: primary ? blue : "white",
+          borderColor: primary ? blue : hover ? "#98afec" : line,
+          backgroundColor: primary
+            ? hover
+              ? "#1747bd"
+              : blue
+            : hover
+              ? "#f0f5ff"
+              : "white",
           opacity: disabled ? 0.48 : pressed ? 0.72 : 1,
         },
         style,

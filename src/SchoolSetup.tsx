@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Linking, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { db, message } from "./api";
+import { db, message, configurationError, appEnv } from "./api";
 import { T, Button, Field, Banner, blue, muted, paper, s } from "./ui";
 
 export default function SchoolSetup({ back }: { back: () => void }) {
@@ -61,7 +61,10 @@ export default function SchoolSetup({ back }: { back: () => void }) {
           ]}
         >
           <T bold color={blue} style={s.caption}>
-            School Office / First installation
+            School Office /{" "}
+            {appEnv === "production"
+              ? "First installation"
+              : "Development setup"}
           </T>
           <T bold size={27}>
             {result ? "Principal activation" : "Set up school"}
@@ -139,10 +142,7 @@ export default function SchoolSetup({ back }: { back: () => void }) {
                 of school records. Only send to a confirmed owner.
               </T>
               {(!db || error !== "") && (
-                <Banner>
-                  {error ||
-                    "Configure your Supabase URL and publishable key first."}
-                </Banner>
+                <Banner>{error || configurationError}</Banner>
               )}
               <Button
                 primary

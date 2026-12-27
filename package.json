@@ -12,7 +12,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint app src tests",
     "test:login-dev": "node tests/dev/login.mjs",
-    "journey": "node tests/browser.js"
+    "journey": "node tests/browser.js",
+    "release:web": "node scripts/release.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test",
+    "build:web": "expo export --platform web",
+    "eas-build-post-install": "node scripts/eas-check.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/manrope": "0.4.3",

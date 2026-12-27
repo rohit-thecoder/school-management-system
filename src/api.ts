@@ -1,3 +1,4 @@
+import { environmentIssue } from "./environment";
 import "react-native-url-polyfill/auto";
 import { AppState, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
@@ -42,10 +43,28 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const web = Platform.OS === "web";
 // Capture the intent before the Auth client consumes and clears the fragment.
-export const passwordLink =
-  web &&
-  typeof location !== "undefined" &&
-  /type=(invite|recovery)/.test(location.hash);
+export const appEnv = process.env.EXPO_PUBLIC_APP_ENV || "development";
+export const configurationError = environmentIssue(
+  appEnv,
+  url ?? "",
+  key ?? "",
+);
+function hasPasswordLink() {
+  if (!web || typeof location === "undefined") return false;
+  const p = new URLSearchParams(location.hash.slice(1));
+  return !!(
+    p.get("access_token") &&
+    p.get("refresh_token") &&
+    ["invite", "recovery"].includes(p.get("type") || "")
+  );
+}
+let passwordLink = hasPasswordLink();
+export function isPasswordLink() {
+  return passwordLink;
+}
+export function clearPasswordLink() {
+  passwordLink = false;
+}
 const storage = {
   async getItem(k: string) {
     const count = Number(await SecureStore.getItemAsync(k));
@@ -76,7 +95,7 @@ const storage = {
   },
 };
 export const db =
-  url && key
+  !configurationError && url && key
     ? createClient<Database>(url, key, {
         auth: {
           storage: web ? undefined : storage,

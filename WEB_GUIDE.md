@@ -1,5 +1,7 @@
 # School Office • Staff handbook
 
+Open **Home → Open staff portal** for sign-in. **Set up school** opens /setup. For build steps, MFA and deployment, see [Release](RELEASE.md).
+
 ## 1. Start with an individual login
 
 Use the connected school website. Choose **Sign in** with the email that received your invitation. A school and verified Principal must exist first. See section 3 for that one-time setup. On a narrow screen, tap **Menu**. Use separate browser profiles for different users. Do not share a Principal password.
@@ -28,7 +30,7 @@ Use the same repository checkout with dependencies installed. For a new checkout
 if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 ```
 
-Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the ignored file. Get the matching publishable key from **Project Settings → API Keys**. For the designated development project the URL is `https://rwrcucfisfvdmiyssghu.supabase.co`. Never place secret keys, service-role keys, access tokens or database passwords in Expo, chat or Git.
+Keep `EXPO_PUBLIC_APP_ENV=development`. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the ignored file. Get the matching publishable key from **Project Settings → API Keys**. For the designated development project the URL is `https://rwrcucfisfvdmiyssghu.supabase.co`. Never place secret keys, service-role keys, access tokens or database passwords in Expo, chat or Git.
 
 ```powershell
 npm run web -- --localhost --port 3000 --clear

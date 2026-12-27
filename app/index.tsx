@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "expo-router";
+import Landing from "../src/Landing";
+import SecondFactor from "../src/SecondFactor";
+import { useCallback, useEffect, useState, useRef } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,7 +24,10 @@ import {
   message,
   request,
   emptyId,
-  passwordLink,
+  isPasswordLink,
+  clearPasswordLink,
+  configurationError,
+  appEnv,
   type School,
 } from "../src/api";
 import {
@@ -55,7 +61,7 @@ function WebGuide() {
   );
 }
 function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
-  const [setup, openSetup] = useState(false);
+  const router = useRouter();
   const small = compact(),
     [email, setEmail] = useState(""),
     [pw, setPw] = useState(""),
@@ -93,7 +99,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
       wait(false);
     }
   }
-  if (setup && !reset) return <SchoolSetup back={() => openSetup(false)} />;
+
   const logo = (
     <View
       style={[
@@ -169,6 +175,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   />
                   <T bold style={s.caption} color={blue}>
                     Staff portal
+                    {appEnv === "development" ? " / Development" : ""}
                   </T>
                 </View>
                 <T size={small ? 30 : 37} bold style={{ letterSpacing: -1.4 }}>
@@ -223,10 +230,7 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                 </Pressable>
               )}
               {(!db || !!error) && (
-                <Banner>
-                  {error ||
-                    "Add the Supabase URL and publishable key to .env.local."}
-                </Banner>
+                <Banner>{error || configurationError}</Banner>
               )}
               {sent && (
                 <T color={blue}>Check your inbox for a recovery link.</T>
@@ -281,9 +285,16 @@ function Login({ reset, onDone }: { reset: boolean; onDone: () => void }) {
                   <Button
                     label="Set up school"
                     icon="home"
-                    onPress={() => openSetup(true)}
+                    onPress={() => router.replace("/setup")}
                   />
-                  <WebGuide />
+                  <View style={s.row}>
+                    <Button
+                      label="Home"
+                      icon="arrow-left"
+                      onPress={() => router.replace("/")}
+                    />
+                    <WebGuide />
+                  </View>
                 </View>
               )}
             </View>
@@ -300,7 +311,13 @@ export default function Home() {
     ...Feather.font,
   });
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [reset, setReset] = useState(passwordLink);
+  const [reset, setReset] = useState(isPasswordLink);
+  const path = usePathname(),
+    router = useRouter(),
+    ticket = useRef(0);
+  const [mfa, challenge] = useState(false),
+    [recoveryVerified, verifiedRecovery] = useState(false);
+  const currentUser = useRef<string | null>(null);
   const [schools, setSchools] = useState<School[]>(),
     [school, select] = useState<School>(),
     [error, fail] = useState("");
@@ -311,8 +328,19 @@ export default function Home() {
       return;
     }
     const { data } = api.auth.onAuthStateChange((event, current) => {
-      if (event === "PASSWORD_RECOVERY") setReset(true);
-      if (!current) {
+      if (event === "PASSWORD_RECOVERY") {
+        verifiedRecovery(false);
+        setReset(true);
+      }
+      if (event === "SIGNED_OUT") {
+        clearPasswordLink();
+        setReset(false);
+        verifiedRecovery(false);
+      }
+      if (currentUser.current !== (current?.user.id ?? null)) {
+        currentUser.current = current?.user.id ?? null;
+        ++ticket.current;
+        challenge(false);
         select(undefined);
         setSchools(undefined);
       }
@@ -323,10 +351,19 @@ export default function Home() {
       const params = new URLSearchParams(url.split("#")[1] || "");
       const access_token = params.get("access_token"),
         refresh_token = params.get("refresh_token");
-      if (access_token && refresh_token) {
-        setReset(true);
+      if (
+        url.startsWith("schooloffice://") &&
+        ["invite", "recovery"].includes(params.get("type") || "") &&
+        access_token &&
+        refresh_token
+      ) {
         const r = await api!.auth.setSession({ access_token, refresh_token });
-        if (r.error) fail(r.error.message);
+        if (r.error) {
+          fail(r.error.message);
+          return;
+        }
+        verifiedRecovery(false);
+        setReset(true);
       }
     }
     const handler = !web
@@ -339,13 +376,23 @@ export default function Home() {
     };
   }, []);
   const refresh = useCallback(async () => {
+    const requestId = ++ticket.current;
+    select(undefined);
     fail("");
     setSchools(undefined);
     try {
       const a = await request(emptyId, "me");
+      if (requestId !== ticket.current) return;
+      challenge(false);
       setSchools(a.schools);
       if (a.schools.length === 1) select(a.schools[0]);
     } catch (e) {
+      if (requestId !== ticket.current) return;
+      if (message(e) === "MFA_REQUIRED") {
+        challenge(true);
+        return;
+      }
+      challenge(false);
       fail(message(e));
     }
   }, []);
@@ -354,12 +401,45 @@ export default function Home() {
   }, [session?.user.id, reset, refresh]);
   if ((!fonts && !fontError) || session === undefined)
     return <ActivityIndicator style={{ flex: 1 }} color={blue} />;
+  if (!session && path === "/") return <Landing />;
+  if (!session && path === "/setup")
+    return <SchoolSetup back={() => router.replace("/login")} />;
+  if (
+    session &&
+    reset &&
+    !recoveryVerified &&
+    session.user.factors?.some((f) => f.status === "verified")
+  )
+    return (
+      <SecondFactor
+        key={session.user.id}
+        verified={() => verifiedRecovery(true)}
+        exit={() => void db?.auth.signOut({ scope: "local" })}
+      />
+    );
   if (!session || reset)
-    return <Login reset={!!session && reset} onDone={() => setReset(false)} />;
+    return (
+      <Login
+        reset={!!session && reset}
+        onDone={() => {
+          clearPasswordLink();
+          setReset(false);
+        }}
+      />
+    );
+  if (mfa)
+    return (
+      <SecondFactor
+        key={session.user.id}
+        verified={refresh}
+        exit={() => void db?.auth.signOut({ scope: "local" })}
+      />
+    );
   if (school)
     return (
       <Office
         school={school}
+        verifyFactor={() => challenge(true)}
         key={school.id + session.user.id}
         switchSchool={
           (schools?.length ?? 0) > 1 ? () => select(undefined) : undefined

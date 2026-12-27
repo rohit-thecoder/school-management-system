@@ -2,7 +2,7 @@
 
 A staff-only school ERP for web, Android and iOS. One Expo Router app uses Supabase Auth, PostgreSQL, private Storage and Edge Functions. The signed-in workspace adapts to school membership, effective roles, teacher assignments and finance teams. The connected app uses invitation-only access.
 
-**Start on web** · [Connected school setup, roles and daily operations](WEB_GUIDE.md). Use Node 24, `npm ci`, the Supabase configuration below and `npm run web`. Each staff member signs in individually. No account picker is part of the connected app.
+[Development and production steps](RELEASE.md) · **Start on web** · [Connected school setup, roles and daily operations](WEB_GUIDE.md). Use Node 24, `npm ci`, the Supabase configuration below and `npm run web`. Each staff member signs in individually. No account picker is part of the connected app.
 
 [Requirements checklist](PLAN.md) · [Verification and outstanding checks](PROGRESS.md) · [Workflows](WORKFLOWS.md) · [Database and release guide](supabase/README.md)
 
@@ -10,7 +10,7 @@ A staff-only school ERP for web, Android and iOS. One Expo Router app uses Supab
 
 Use Node 24 and npm. Run `npm ci` in the repository root. Copy `.env.example` to the ignored `.env.local` for a new checkout. Supply the URL and matching **publishable** key of the selected development project. The template URL points at school-management-system-dev. For a local stack replace both values with the local pair. Never include a service role key, access token or database password in Expo or Git.
 
-Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation link to set the initial password. For a blank project use **Set up school** on the login screen. See [first-school activation](WEB_GUIDE.md#c-create-the-first-school-on-localhost) for the administrator code and verified Principal email. For private testing, that guide also covers creating a disposable local school.
+Run `npm run web -- --localhost --port 3000 --clear`. Home opens first. Use /setup for the initial installation and /login for the staff portal. Use an authorized invitation link to set the initial password. For a blank project use **Set up school** on the login screen. See [first-school activation](WEB_GUIDE.md#c-create-the-first-school-on-localhost) for the administrator code and verified Principal email. For private testing, that guide also covers creating a disposable local school.
 
 ## First school session
 
@@ -36,7 +36,7 @@ Run `npm run web -- --port 3000` or `npm start`. Use an authorized invitation li
 
 ## Distribution
 
-The EAS profiles in eas.json are unsigned configuration. Confirm the proposed bundle identifier, team ownership and signing profiles before a build. Supply only the public Expo variables for the intended environment. Use `eas build --profile preview --platform android` and the corresponding ios command on an authorized account. For web, deploy the web export behind HTTPS with a fallback to index.html and allow the exact origin in Auth. No build publication or store submission is performed by this repository.
+The EAS profiles in eas.json are unsigned configuration. Confirm the proposed bundle identifier, team ownership and signing profiles before a build. Supply only the public Expo variables for the intended environment. Use `eas build --profile preview --platform android` and the corresponding ios command on an authorized account. For web, deploy the release-web export from npm run release:web behind HTTPS with a fallback to index.html and allow the exact origin in Auth. No build publication or store submission is performed by this repository.
 
 ## Hosting role routes
 

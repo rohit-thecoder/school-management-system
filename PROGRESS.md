@@ -1,6 +1,15 @@
 # School Office handoff
 
-## Current state
+## Current release candidate • 27 December 2026
+
+Start at / for services and staff onboarding, /setup for one-time project activation or /login for an invited account. Read [RELEASE.md](RELEASE.md) for environment isolation, release commands, MFA and launch checks. Historical notes below describe earlier revisions.
+
+- Development only. Confirmed 6 migrations through 20261226155158_staff_assurance and 3 active functions. The aggregate check returned zero schools, users and students at inspection, 2 private buckets and 0 tables without RLS in office and public. Anonymous RPC, bypass and direct student writes were false. Security advisors reported informational RLS notices for closed tables. No owner has been assigned or emailed.
+- The database now checks TOTP assurance for enrolled users and supports installation-wide enforcement. The hosted development flag remains false. Roster, role and team grants require a different active non-Principal target. VP role grants are reserved to the Principal.
+- Verified with Node 24, npm ci, typecheck, lint, 12 automated tests with PostgreSQL 17, all three Expo exports, two Chromium journeys and the Metro login test. The browser uses synthetic Auth with actual migrated PostgreSQL. MFA enrollment UI was exercised with a simulated challenge. The release checks rejected the development target and built an unpublished web bundle with synthetic production configuration. No signed app or device run.
+- Before any real data, provision and check a separate production project. Verify signup restrictions, SMTP, exact redirects, invitation and recovery delivery, end-to-end MFA, server access denials, signed files, restore, school-size load, signing and device behavior. Do not carry test data into production. The browser currently refreshes a scoped snapshot on focus, after changes and at 90-second intervals. Benchmark on representative data before larger deployments.
+
+## Earlier implementation notes
 
 The Expo starter has been replaced with a connected staff application. Four migrations are recorded in school-management-system-dev (rwrcucfisfvdmiyssghu, ap-south-1) and matched to versioned SQL. Both staff-invite and document-access are active. Hosted verification used rolled-back synthetic transactions. At the final check there were zero Auth identities, zero schools and two private buckets. No real student or financial data was used.
 

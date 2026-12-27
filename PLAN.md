@@ -56,3 +56,7 @@ The application uses public.office_request with operation names rather than one 
 - [x] M1–M5. Use the same Office screens and SQL migrations for an isolated, resettable training school. Verify nine synthetic accounts, two section rosters, branch isolation in navigation, work plan submission and a VP grant on a newly named school.
 - [x] M1 and M6. Link the web guide from login and the school chooser. Document connected registration, permissions, database boundaries, staff offboarding and web acceptance.
 - [ ] M6. Verify real email delivery, recovery and private files with an authorized development Principal. Keep store deployment deferred until after web review.
+
+## December release candidate
+
+Implemented homepage, explicit setup and login routes, scoped role navigation, server MFA enforcement option, deployment checks and refreshed workspace components. See RELEASE.md and the latest PROGRESS.md entry for the verification boundary. Signed devices, hosted Auth/Storage acceptance and recovery drills remain open.

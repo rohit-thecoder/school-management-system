@@ -206,7 +206,7 @@ function Fees() {
   }
   return (
     <>
-      <View style={s.row}>
+      <View style={[s.panel, s.row, { gap: 16 }]}>
         <View style={s.grow}>
           <Select
             label="Section"
@@ -430,7 +430,7 @@ export default function Finance({ page }: { page: string }) {
   );
   return (
     <>
-      <View style={s.row}>
+      <View style={[s.panel, s.row, { gap: 16 }]}>
         <View style={s.grow}>
           <Select
             label="Department"

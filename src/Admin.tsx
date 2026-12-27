@@ -4,6 +4,7 @@ import { db } from "./api";
 import { s, T, Button, muted, Field, blue } from "./ui";
 import {
   Grid,
+  Panel,
   Select,
   useOffice,
   f,
@@ -91,60 +92,107 @@ export default function Admin({ page }: { page: string }) {
   if (page === "Settings")
     return (
       <>
-        <T>Timezone · {d.school.timezone}</T>
-        <T>
-          Expense review ·{" "}
-          {d.school.threshold === null
-            ? "Disabled"
-            : "From ₹" + d.school.threshold / 100}
-        </T>
-        <T>
-          Rankings · {d.school.cross_grade ? "Across grades" : "Within a class"}{" "}
-          · {d.school.include_ties ? "Include ties" : "Ten places"}
-        </T>
-        <Button
-          label="Edit school settings"
-          primary
-          onPress={() =>
-            form({
-              title: "School settings",
-              op: "settings",
-              hint: "Blank threshold disables review. Zero requires review for every operating cost. Cross-grade ranking is for comparable exams only.",
-              fields: [
-                f(
-                  "timezone",
-                  "IANA timezone",
-                  undefined,
-                  false,
-                  d.school.timezone,
-                ),
-                f(
-                  "threshold",
-                  "Review threshold",
-                  "amount",
-                  true,
-                  d.school.threshold === null
-                    ? ""
-                    : String(d.school.threshold / 100),
-                ),
-                f(
-                  "cross_grade",
-                  "Allow school-wide comparisons",
-                  "bool",
-                  false,
-                  d.school.cross_grade ? "Yes" : "No",
-                ),
-                f(
-                  "include_ties",
-                  "Include ties at tenth place",
-                  "bool",
-                  false,
-                  d.school.include_ties ? "Yes" : "No",
-                ),
-              ],
-            })
-          }
-        />
+        <Panel title="School preferences">
+          {[
+            [
+              "School timezone",
+              d.school.timezone,
+              "Sets the local date for access, reports and assignments.",
+            ],
+            [
+              "Operating expense review",
+              d.school.threshold === null
+                ? "Disabled"
+                : "From ₹" + d.school.threshold / 100,
+              "A blank threshold disables review. Zero sends every operating cost for review.",
+            ],
+            [
+              "Student rankings",
+              d.school.cross_grade ? "Across grades" : "Within a class",
+              "Only comparable exams with complete marks count toward the top ten.",
+            ],
+            [
+              "Ties in tenth place",
+              d.school.include_ties ? "Include tied scores" : "Ten places",
+              "Including ties can show more than ten students.",
+            ],
+          ].map(([label, value, description]) => (
+            <View
+              key={label}
+              style={{
+                paddingVertical: 12,
+                borderTopWidth: 1,
+                borderColor: "#e8edf5",
+                gap: 6,
+              }}
+            >
+              <View style={s.spread}>
+                <T bold size={16}>
+                  {label}
+                </T>
+                <T
+                  color={blue}
+                  bold
+                  size={13}
+                  style={{
+                    borderRadius: 9,
+                    paddingVertical: 6,
+                    paddingHorizontal: 12,
+                    backgroundColor: "#eef3ff",
+                  }}
+                >
+                  {value}
+                </T>
+              </View>
+              <T color={muted}>{description}</T>
+            </View>
+          ))}
+          <View style={s.row}>
+            <Button
+              label="Edit school settings"
+              primary
+              onPress={() =>
+                form({
+                  title: "School settings",
+                  op: "settings",
+                  hint: "Blank threshold disables review. Zero requires review for every operating cost. Cross-grade ranking is for comparable exams only.",
+                  fields: [
+                    f(
+                      "timezone",
+                      "IANA timezone",
+                      undefined,
+                      false,
+                      d.school.timezone,
+                    ),
+                    f(
+                      "threshold",
+                      "Review threshold",
+                      "amount",
+                      true,
+                      d.school.threshold === null
+                        ? ""
+                        : String(d.school.threshold / 100),
+                    ),
+                    f(
+                      "cross_grade",
+                      "Allow school-wide comparisons",
+                      "bool",
+                      false,
+                      d.school.cross_grade ? "Yes" : "No",
+                    ),
+                    f(
+                      "include_ties",
+                      "Include ties at tenth place",
+                      "bool",
+                      false,
+                      d.school.include_ties ? "Yes" : "No",
+                    ),
+                  ],
+                })
+              }
+            />
+          </View>
+        </Panel>
       </>
     );
   if (page === "Activity") {

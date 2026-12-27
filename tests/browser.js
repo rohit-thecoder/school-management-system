@@ -22,19 +22,23 @@ const mime = {
 };
 async function start(t) {
   await readFile(resolve(output, "index.html"));
+  const csp = (await readFile(resolve(output, "_headers"), "utf8"))
+    .match(/Content-Security-Policy: (.+)/)[1]
+    .replace("connect-src ", "connect-src http://127.0.0.1:54321 ");
   const server = createServer(async (req, res) => {
     try {
       const file = resolve(
         output,
         "." +
           new URL(req.url, "http://localhost").pathname.replace(
-            /^\/(?:[a-z-]+\/[a-z-]+)?$/,
+            /^\/(?:login|setup|[a-z-]+\/[a-z-]+)?$/,
             "/index.html",
           ),
       );
       if (!file.startsWith(output + sep)) throw Error("path");
       const bytes = await readFile(file);
       res.writeHead(200, {
+        "content-security-policy": csp,
         "content-type": mime[extname(file)] || "application/octet-stream",
       });
       res.end(bytes);
@@ -125,6 +129,7 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
   const screenshot = async (name) => {
     if (!captureDir) return;
     await mkdir(captureDir, { recursive: true });
+    await page.waitForTimeout(300);
     await page.screenshot({ path: resolve(captureDir, name + ".png") });
   };
   const button = (name) =>
@@ -141,6 +146,21 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
   }
   try {
     await page.goto(origin);
+    await button("Open staff portal").waitFor();
+    await screenshot("home");
+    await button("Services").click();
+    await page.waitForTimeout(460);
+    await screenshot("services");
+    await button("Student records").click();
+    await see("Bring your class roster up to date");
+    await page.waitForTimeout(460);
+    await screenshot("how");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await button("Sign in").waitFor();
+    await screenshot("home-phone");
+    await page.setViewportSize({ width: 1440, height: 990 });
+    await button("Open staff portal").click();
     await see("Welcome back");
     await button("Read staff handbook").waitFor();
     await button("Set up school").click();
@@ -183,19 +203,64 @@ test("Expo browser journey • disposable Principal and teacher sessions", async
     await page.getByText("Mira Kapoor", { exact: true }).click();
     await see("Enrollment history · 1");
     await see("Academic progress · 1");
+    await screenshot("profile");
+    await button("Change enrollment").click();
+    await see("Enrollment outcome");
+    await screenshot("promote");
+    await button("Cancel").click();
     await button("Back to roster").click();
     await button("Results").click();
     await see("Top ten · 7");
+    await screenshot("results");
+    await button("Enter marks").click();
+    await see("Enter or correct marks");
+    await screenshot("marks");
+    await button("Cancel").click();
     await button("Student fees").click();
     await see("Fee accounts · 15");
+    await screenshot("fees");
+    await page.getByText("Mira Kapoor", { exact: true }).first().click();
+    await button("Add charge").waitFor();
+    await screenshot("charges");
+    await button("Add charge").click();
+    await button("Save changes").waitFor();
+    await screenshot("charge-form");
+    await button("Cancel").click();
+    await button("All accounts").click();
+    await page.getByText("Partial", { exact: true }).first().click();
+    await button("Record payment").click();
+    await see("Post offline payment");
+    await screenshot("receipt");
+    await button("Cancel").click();
     await button("Operations").click();
     await see("Campus Power");
+    await screenshot("operations");
+    await button("New expense").click();
+    await see("Record operating cost");
+    await screenshot("expense-form");
+    await button("Cancel").click();
     await button("Payroll").click();
     await see("Jules Shah");
+    await screenshot("payroll");
+    await button("Prepare payroll").click();
+    await see("Payroll entry");
+    await screenshot("pay-form");
+    await button("Cancel").click();
     await button("Staff").click();
     await see("School staff · 3");
     await button("Activity").click();
     await see("Actor");
+    await screenshot("activity");
+    await button("Settings").click();
+    await button("Edit school settings").waitFor();
+    await screenshot("settings");
+    await button("Edit school settings").click();
+    await see("School settings");
+    await screenshot("settings-edit");
+    await button("Cancel").click();
+    await button("Work plans").click();
+    await button("Submit plan").waitFor();
+    await screenshot("plans");
     await button("Sign out").click();
     await see("Welcome back");
     await page.setViewportSize({ width: 390, height: 844 });
@@ -294,7 +359,7 @@ test("Delegation from Principal to VP and section teacher", async (t) => {
     await page.screenshot({ path: resolve(captureDir, name + ".png") });
   };
   const login = async (user) => {
-    await page.goto(origin);
+    await page.goto(origin + "/login");
     await fill("Email address", user.email);
     await fill("Password", randomUUID());
     await click("Sign in");
@@ -339,6 +404,10 @@ test("Delegation from Principal to VP and section teacher", async (t) => {
     await click("Manage staff");
     await see("Invite staff");
     await shot("02");
+    await click("New role");
+    await see("Create role");
+    await shot("permissions");
+    await click("Cancel");
     await click("Invite staff");
     await fill("Staff email", vp.email);
     await shot("03");
@@ -445,6 +514,7 @@ test("Delegation from Principal to VP and section teacher", async (t) => {
     );
     await page.goto(origin + "/principal/settings");
     await see("Overview");
+    await shot("denied");
     assert.equal(await button("Edit school settings").count(), 0);
     await logout();
     await login(owner);
@@ -480,6 +550,32 @@ test("Delegation from Principal to VP and section teacher", async (t) => {
     assert.equal(await button("Payroll").count(), 0);
     assert.equal(await button("Teams").count(), 0);
     await shot("26");
+    await logout();
+    await page.route("**/auth/v1/user", (route) =>
+      route.fulfill({
+        json: { id: owner.id, email: owner.email, factors: [] },
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "*",
+        },
+      }),
+    );
+    await page.route("**/rest/v1/rpc/office_request", (route) =>
+      route.fulfill({
+        json: { error: "MFA_REQUIRED" },
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "*",
+        },
+      }),
+    );
+    await fill("Email address", owner.email);
+    await fill("Password", randomUUID());
+    await click("Sign in");
+    await see("Two-step verification");
+    await button("Set up authenticator").waitFor();
+    await shot("mfa");
+    assert.equal(await button("Settings").count(), 0);
   } catch (e) {
     console.error((await page.locator("body").innerText()).slice(-750));
     await shot("error");
