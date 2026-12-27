@@ -19,3 +19,22 @@ test("reject wrong-project builds and wrong key types", () => {
     environmentIssue("production", other, "sb_secret_notARealCredential"),
   );
 });
+import { authWarnings } from "../scripts/auth-settings.mjs";
+test("deployment checks flag open registration, missing email verification and anonymous access", () => {
+  const safe = {
+    disable_signup: true,
+    mailer_autoconfirm: false,
+    external: { email: true, anonymous_users: false },
+  };
+  assert.deepEqual(authWarnings(safe), []);
+  assert.equal(authWarnings({ ...safe, disable_signup: false }).length, 1);
+  assert.equal(
+    authWarnings({
+      ...safe,
+      mailer_autoconfirm: true,
+      external: { email: false, anonymous_users: true },
+    }).length,
+    3,
+  );
+  assert.equal(authWarnings({}).length, 4);
+});

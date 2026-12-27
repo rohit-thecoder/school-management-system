@@ -17,6 +17,8 @@ npm run verify
 npm run web -- --localhost --port 3000 --clear
 ```
 
+Run npm run check:dev after configuring Auth. This read-only command checks the published authentication settings with the configured project key and reports missing restrictions without printing secrets.
+
 Set Auth Site URL and exact allowed redirect for the development site to http://localhost:3000. Enable verified email, disable public registrations and anonymous login and configure custom SMTP. In Edge Function secrets, check the optional SCHOOL_APP_URL override. Follow the [school setup and staff handbook](WEB_GUIDE.md) to activate the owner, then verify delegated staff access using approved test accounts. Use only synthetic records.
 
 ## Verify first
@@ -47,7 +49,7 @@ The three functions implement their own authorization. The first requires an ope
 
 ## Build and operate
 
-Create .env.release.local with the same three public variable names, production mode and the distinct production URL and publishable key. Use npm run release:web. It isolates release variables, checks the target format and writes release-web with a project-specific connection policy. It cannot verify ownership or key matching. Use a private HTTPS staging deployment to verify that pairing. Publish only release-web to a host with SPA fallback, security headers and TLS. Netlify-style _headers and _redirects are included. Configure equivalents on other hosts. Hard refresh /teacher/students, verify staff denials, login, recovery, protected files, exports and inactivity behavior.
+Create .env.release.local with the same three public variable names, production mode and the distinct production URL and publishable key. Run npm run check:production before npm run release:web. Fix any Auth warnings first. It isolates release variables, checks the target format and writes release-web with a project-specific connection policy. It cannot verify ownership or key matching. Use a private HTTPS staging deployment to verify that pairing. Publish only release-web to a host with SPA fallback, security headers and TLS. Netlify-style _headers and _redirects are included. Configure equivalents on other hosts. Hard refresh /teacher/students, verify staff denials, login, recovery, protected files, exports and inactivity behavior.
 
 Use separate EAS environments for development, preview and production. Supply the matching public URL and key in each environment. The profile sets the mode and a post-install hook checks it. Verify the application identifiers and signing credentials with the owner. Test internal builds on both devices before store submission. Sign in after opening the web invite on the correct host. Never share a Principal account.
 
